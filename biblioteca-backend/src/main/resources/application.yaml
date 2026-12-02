@@ -1,6 +1,10 @@
 spring:
   application:
     name: biblioteca-backend
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:biblioteca-backend/.env[.properties]
   datasource:
     driver-class-name: org.postgresql.Driver
     url: ${DB_URL}
