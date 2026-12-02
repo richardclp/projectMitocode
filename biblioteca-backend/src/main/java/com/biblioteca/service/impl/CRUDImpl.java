@@ -4,6 +4,7 @@ import com.biblioteca.exception.ModelNotFoundException;
 import com.biblioteca.repo.IGenericRepo;
 import com.biblioteca.service.ICRUD;
 
+import java.lang.reflect.Method;
 import java.util.List;
 
 public abstract class CRUDImpl<T, ID> implements ICRUD<T, ID> {
@@ -17,8 +18,12 @@ public abstract class CRUDImpl<T, ID> implements ICRUD<T, ID> {
 
     @Override
     public T update(ID id, T t) throws Exception {
-        // Validar existencia previa usando variable anónima de Java 25
         var _ = this.findById(id);
+
+        // Java API Reflection para asignar dinámicamente el id de la entidad antes de guardar
+        Method setIdMethod = t.getClass().getMethod("setId", id.getClass());
+        setIdMethod.invoke(t, id);
+
         return getRepo().save(t);
     }
 
