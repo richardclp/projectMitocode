@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "skills": {
+    "dr-jskill": {
+      "source": "jdubois/dr-jskill",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "c34b8617214adffffd484822cea9abd8398ceb7cd922b728bda74a5c76bae59d"
+    },
+    "java-code-review": {
+      "source": "decebals/claude-code-java",
+      "sourceType": "github",
+      "skillPath": "skills/java-code-review/SKILL.md",
+      "computedHash": "89769dc51640110d8194a16e1a2c9a85a39ecc995cb8fe1a9db0b0428e29b7be"
+    },
+    "java-testing": {
+      "source": "pluginagentmarketplace/custom-plugin-java",
+      "sourceType": "github",
+      "skillPath": "skills/java-testing/SKILL.md",
+      "computedHash": "e58bdbcc271dfc689ce8b67c54a6dade5bcfb7c2c68e2615be2b39b8915ac1a0"
+    }
+  }
+}
