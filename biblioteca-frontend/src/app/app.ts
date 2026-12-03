@@ -1,13 +1,13 @@
 import { Component, signal } from '@angular/core';
-import { Calculator } from './calculator/calculator';
-import { CalculatorAi } from './calculator-ai/calculator-ai';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
-  imports: [Calculator, CalculatorAi],
+  imports: [MatButtonModule, MatIconModule],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('biblioteca-frontendd');
+  protected readonly title = signal('biblioteca-frontend');
 }
