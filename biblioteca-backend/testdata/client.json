@@ -1,0 +1,20 @@
+[
+  {
+    "nombres": "Juan",
+    "apellidos": "Pérez Gómez",
+    "cedula": "12345678",
+    "email": "juan.perez@ejemplo.com"
+  },
+  {
+    "nombres": "María",
+    "apellidos": "Rodríguez Díaz",
+    "cedula": "87654321",
+    "email": "maria.rodriguez@ejemplo.org"
+  },
+  {
+    "nombres": "Carlos",
+    "apellidos": "Sanchez Lopez",
+    "cedula": "11223344",
+    "email": "carlos.sanchez@biblioteca.edu.mx"
+  }
+]

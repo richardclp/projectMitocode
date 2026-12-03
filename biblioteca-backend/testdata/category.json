@@ -1,0 +1,17 @@
+[
+  {
+    "nombre": "Ficción",
+    "descripcion": "Novelas y cuentos imaginarios",
+    "estado": true
+  },
+  {
+    "nombre": "No Ficción",
+    "descripcion": "Libros informativos y ensayos",
+    "estado": true
+  },
+  {
+    "nombre": "Ciencia",
+    "descripcion": "Publicaciones científicas y técnicas",
+    "estado": false
+  }
+]

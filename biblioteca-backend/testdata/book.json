@@ -1,0 +1,23 @@
+[
+  {
+    "idCategory": 1,
+    "titulo": "Cien años de soledad",
+    "autor": "Gabriel García Márquez",
+    "isbn": "9780307380675",
+    "disponible": true
+  },
+  {
+    "idCategory": 2,
+    "titulo": "El arte de la guerra",
+    "autor": "Sun Tzu",
+    "isbn": "9780140449199",
+    "disponible": false
+  },
+  {
+    "idCategory": 1,
+    "titulo": "Don Quijote de la Mancha",
+    "autor": "Miguel de Cervantes",
+    "isbn": "9788420467878",
+    "disponible": true
+  }
+]
