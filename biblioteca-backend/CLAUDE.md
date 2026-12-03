@@ -1,12 +1,10 @@
 # CLAUDE.md
 
-This file provides guidance to AI coding assistants (Claude Code, Codex, OpenCode, Antigravity) when working in this repository.
+This file provides guidance to AI coding assistants (Claude Code, Codex, OpenCode, Antigravity) when working in the backend repository (`biblioteca-backend`).
 
 ## Project
 
-`biblioteca-fullstack` is the final project (**Sistema de Reserva de Libros para una Biblioteca**) for the Java AI Full Stack course:
-- Backend (`biblioteca-backend/`): Spring Boot 4.1.1 REST API (Java 25, Maven).
-- Frontend (`biblioteca-frontend/`): Angular 22 (to be added in later lessons).
+`biblioteca-backend` is the Spring Boot 4.1.1 REST API (Java 25, Maven) for the Library Reservation System (**Sistema de Reserva de Libros para una Biblioteca**).
 - Code comments and user-facing messages are in Spanish.
 
 ## Commands
@@ -19,11 +17,11 @@ Run inside `biblioteca-backend/` using the Maven wrapper (`./mvnw` in Git Bash, 
 - Run: `.\mvnw.cmd spring-boot:run`
 - All tests: `.\mvnw.cmd test`
 
-The base `@SpringBootTest` context-load test connects to PostgreSQL (Supabase) using `biblioteca-backend/.env` (gitignored) or environment variables `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
+The base `@SpringBootTest` context-load test connects to PostgreSQL (Supabase) using `.env` (gitignored) or environment variables `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
 
 ## Database
 
-PostgreSQL hosted on Supabase, configured in `biblioteca-backend/src/main/resources/application.yaml` with `spring.jpa.hibernate.ddl-auto: update`. Never commit `.env` or real database credentials.
+PostgreSQL hosted on Supabase, configured in `src/main/resources/application.yaml` with `spring.jpa.hibernate.ddl-auto: update`. Never commit `.env` or real database credentials.
 
 ## Architecture
 

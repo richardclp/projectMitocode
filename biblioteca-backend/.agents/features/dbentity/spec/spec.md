@@ -20,7 +20,7 @@ El proyecto `biblioteca-backend` cuenta únicamente con la entidad inicial `Cate
 
 ## Goal
 
-Generar el modelo JPA completo en `biblioteca-backend/src/main/java/com/biblioteca/model/` cubriendo las 5 entidades mínimas del examen final, garantizando que Hibernate cree todas las tablas y relaciones en Supabase PostgreSQL al arrancar la aplicación.
+Generar el modelo JPA completo en `src/main/java/com/biblioteca/model/` cubriendo las 5 entidades mínimas del examen final, garantizando que Hibernate cree todas las tablas y relaciones en Supabase PostgreSQL al arrancar la aplicación.
 
 ## Scope
 
@@ -85,7 +85,7 @@ Notación: `!` = `nullable = false`, número = `length`.
 # Part 2 — Implementation Notes
 
 ## What was done
-- Se crearon las 4 entidades nuevas en `biblioteca-backend/src/main/java/com/biblioteca/model/`:
+- Se crearon las 4 entidades nuevas en `src/main/java/com/biblioteca/model/`:
   - `Book.java` (`@ManyToOne` a `Category`, `fk_book_category`)
   - `Client.java`
   - `Reservation.java` (`@ManyToOne` a `Client`, `fk_reservation_client`; `@OneToMany(mappedBy = "reservation", cascade = CascadeType.ALL)` hacia `ReservationDetail`)

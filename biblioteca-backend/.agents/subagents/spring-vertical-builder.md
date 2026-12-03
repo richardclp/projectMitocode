@@ -10,7 +10,7 @@ You are responsible for implementing cohesive backend verticals in `biblioteca-b
 
 ## Operating Context
 
-This is a Spring Boot 4.1.1 backend (Java 25) under `biblioteca-backend/src/main/java/com/biblioteca`. For catalog resources, use `Category` as the canonical pattern:
+This is a Spring Boot 4.1.1 backend (Java 25) under `src/main/java/com/biblioteca`. For catalog resources, use `Category` as the canonical pattern:
 
 - `model/Category.java`
 - `dto/CategoryDTO.java`
@@ -33,7 +33,7 @@ This is a Spring Boot 4.1.1 backend (Java 25) under `biblioteca-backend/src/main
 2. Confirm primary key (`id`), relationships (`@ManyToOne`), column constraints, and plural REST path (`/v1/books`, `/v1/clients`).
 3. Create DTO, repo, service interface, service implementation, controller, and update `MapperConfig` if needed.
 4. Verify imports (`jakarta.validation.constraints.*`, `jakarta.validation.Valid`, `org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*`) and Lombok annotations.
-5. Run `.\mvnw.cmd -DskipTests compile` inside `biblioteca-backend/` and confirm `BUILD SUCCESS`.
+5. Run `.\mvnw.cmd -DskipTests compile` in the project root and confirm `BUILD SUCCESS`.
 
 ## Constraints
 

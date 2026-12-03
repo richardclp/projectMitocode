@@ -80,7 +80,7 @@ Exponer `/v1/reservations` con:
 * Servicio: `IReservationService` (añade `saveTransactional(Reservation reservation)`) y `ReservationServiceImpl` extendiendo `CRUDImpl<Reservation, Integer>`.
 * Mapper dedicado: bean `reservationMapper` en `MapperConfig` usando `MatchingStrategies.STRICT`, inyectado únicamente en `ReservationController`.
 * Controlador: `ReservationController` en `/v1/reservations`.
-* Datos de prueba: `biblioteca-backend/testdata/reservation.json` con ejemplos listos para probar `POST` (incluyendo casos con múltiples libros).
+* Datos de prueba: `testdata/reservation.json` con ejemplos listos para probar `POST` (incluyendo casos con múltiples libros).
 
 ### Out (Fuera del alcance en este bloque)
 * Cualquier modificación a las entidades en `com.biblioteca.model`.
