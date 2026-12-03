@@ -1,0 +1,13 @@
+<router-outlet></router-outlet>
+
+<h2>Categorías (Bloque 2 — Prueba de Routing)</h2>
+<p>Aquí en el Bloque 3 cargaremos la tabla de Material conectada al backend.</p>
+
+<div style="display: flex; gap: 0.75rem; margin-top: 1rem;">
+  <button mat-flat-button type="button" routerLink="/pages/category/new">
+    Probar subruta: Nueva categoría
+  </button>
+  <button mat-stroked-button type="button" [routerLink]="['edit', 1]">
+    Probar subruta: Editar #1
+  </button>
+</div>
