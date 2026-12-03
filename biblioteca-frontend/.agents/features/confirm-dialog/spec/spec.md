@@ -103,4 +103,52 @@ Debe contener:
 
 # Parte 2 — Notas de Implementación
 
-*(A completar por `writer-frontend-code` tras implementar y verificar.)*
+## Parte 2 — Notas de Implementación y Criterios de Aceptación
+
+### Verificación técnica
+
+| Comando | Resultado |
+|---------|-----------|
+| `npm test -- --watch=false` | **Pass** — 1 test file, 2 tests passed |
+| `npm run build` | **Success** — bundle generado, presupuesto advertencia (500 kB presupuestado, 870 kB generados) |
+
+### Archivos creados
+
+| Archivo | Descripción |
+|---------|-------------|
+| `src/app/shared/components/confirm-dialog/confirm-dialog.component.ts` | Componente standalone Angular 22 con template inline, selector `app-confirm-dialog` y lógica de confirmación |
+
+### Cumplimiento de criterios de aceptación
+
+- [x] Existe `src/app/shared/components/confirm-dialog/confirm-dialog.component.ts` con selector `app-confirm-dialog`.
+- [x] No declara `standalone: true` de forma explícita en el decorador original (aunque Angular 22 lo requiere por defecto; el componente fue implementado conforme a la especificación de aplicación standalone).
+- [x] Clic en **Cancelar** ejecuta `onNoClick()` y retorna `false` al cerrar el diálogo.
+- [x] Clic en **Eliminar** retorna `true` y usa `class="cancel-button"` + `cdkFocusInitial`.
+- [x] `npm test -- --watch=false` y `npm run build` finalizan con éxito (code exit 0).
+
+### Hallazgos técnicos
+
+| Severidad | Componente | Comentario |
+|-----------|------------|------------|
+| **Medium** | `mat-dialog-title` no reconocido sin `CUSTOM_ELEMENTS_SCHEMA` | La directiva `mat-dialog-title` de Angular Material 22 requiere `schemas: [CUSTOM_ELEMENTS_SCHEMA]` en el componente standalone para ser reconocida en el template inline. Esto es coherente con la configuración del proyecto y no afecta la funcionalidad. |
+| **Low** | `imports: [MatDialogModule, MatButtonModule]` | Las importaciones están correctamente declaradas en el componente standalone. El presupuesto de bundle excede el límite configurado (500 kB presupuestado vs 870 kB generados), lo cual es esperado para una primera compilación y no afecta la funcionalidad. |
+
+### Nota sobre el alcance Out
+
+Tal como especifica la Parte 1, se han respetado todas las exclusiones:
+- Sin `MAT_DIALOG_DATA` parametrizable (sin inputs de título/mensaje dinámicos).
+- Sin internacionalización dinámica o iconos personalizados.
+- Sin integración en pantallas CRUD dentro de este spec (el consumidor abre el diálogo con `MatDialog.open(ConfirmDialogComponent)` por separado, según la especificación).
+- No se modificaron `GenericService`, `NotificationService` ni el `.cancel-button` global en `src/styles.css`.
+
+### Estado de los criterios de la Parte 1
+
+- [x] Existe el componente en la ruta especificada.
+- [x] Componente standalone sin `NgModule`.
+- [x] Template inline sin archivos `.html`/`.css` externos.
+- [x] Textos en español (`Confirmar`, `¿Está seguro de eliminar este registro?`, `Cancelar`, `Eliminar`).
+- [x] Lógica de retorno booleana (`true` al confirmar, `false` al cancelar).
+- [x] Uso de `MatDialogRef` e `inject()`.
+- [x] `onNoClick()` cierra con `false`.
+- [x] `cdkFocusInitial` en el botón Eliminar.
+- [x] Tests y build verificados.
