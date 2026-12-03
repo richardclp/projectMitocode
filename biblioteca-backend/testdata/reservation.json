@@ -1,0 +1,17 @@
+[
+  {
+    "client": { "id": 1 },
+    "fechaReserva": "2026-12-03T12:00:00",
+    "details": [
+      { "book": { "id": 1 } },
+      { "book": { "id": 2 } }
+    ]
+  },
+  {
+    "client": { "id": 3 },
+    "fechaReserva": "2026-12-03T14:30:00",
+    "details": [
+      { "book": { "id": 3 } }
+    ]
+  }
+]
