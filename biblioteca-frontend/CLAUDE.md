@@ -56,3 +56,16 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Design services around a single responsibility
 - Prefer the `@Service` decorator over `@Injectable({providedIn: 'root'})` for new singleton services (Angular v22+)
 - Use the `inject()` function instead of constructor injection
+
+## Project Conventions (`biblioteca-frontend`)
+
+- User-facing UI text, labels, validation messages, notifications, and code comments must be in **Spanish**.
+- Angular CLI `schematics` in `angular.json` append `.component` and `.service` suffixes (`*.component.ts`, `*.service.ts`).
+- Reuse shared abstractions: `GenericService<T>` (`src/app/services/generic.service.ts`), `NotificationService` (`src/app/services/notification.service.ts`), and global `.cancel-button` (`src/styles.css`).
+- Use `@Service({ autoProvided: false })` on feature stores and Signal Form classes, registering them in the component's `providers` array.
+
+## Agents, Skills & Features
+
+- Skills are located in `./.agents/skills/` (including `angular-developer`)
+- Subagents are located in `./.agents/subagents/`
+- Feature specs are located in `./.agents/features/`
