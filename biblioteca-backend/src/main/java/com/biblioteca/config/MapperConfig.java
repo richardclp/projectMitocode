@@ -19,8 +19,11 @@ public class MapperConfig {
     @Bean
     public ModelMapper bookMapper() {
         ModelMapper mapper = new ModelMapper();
-        mapper.createTypeMap(BookDTO.class, Book.class);
-        mapper.createTypeMap(Book.class, BookDTO.class);
+        // Mapeo explícito entre BookDTO.idCategory y Book.category.id
+        mapper.createTypeMap(BookDTO.class, Book.class)
+                .addMapping(BookDTO::getIdCategory, (dest, v) -> dest.getCategory().setId((Integer) v));
+        mapper.createTypeMap(Book.class, BookDTO.class)
+                .addMapping(src -> src.getCategory().getId(), BookDTO::setIdCategory);
         return mapper;
     }
 
