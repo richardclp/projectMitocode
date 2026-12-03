@@ -3,12 +3,12 @@ import { inject, Service } from '@angular/core';
 import { Category } from '../model/category';
 import { CategoryService } from '../services/category.service';
 
-@Service()
+@Service({ autoProvided: false })
 export class CategoryStore {
   private readonly categoryService = inject(CategoryService);
 
   readonly categoriesResource = httpResource<Category[]>(
-    () => this.categoryService.url,
+    () => this.categoryService.resourceUrl,
     { defaultValue: [] },
   );
 

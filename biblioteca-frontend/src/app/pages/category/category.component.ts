@@ -4,10 +4,14 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { RouterLink, RouterOutlet } from '@angular/router';
+import { tap } from 'rxjs';
 import { Category } from '../../model/category';
+import { CategoryService } from '../../services/category.service';
+import { NotificationService } from '../../services/notification.service';
 import { CategoryStore } from '../../store/category.store';
 
 @Component({
@@ -19,15 +23,21 @@ import { CategoryStore } from '../../store/category.store';
     MatPaginatorModule,
     MatSortModule,
     MatIconModule,
+    MatSnackBarModule,
     RouterOutlet,
     RouterLink,
   ],
+  providers: [CategoryStore],
   selector: 'app-category',
   styleUrl: './category.component.css',
   templateUrl: './category.component.html',
 })
 export class CategoryComponent {
+  private readonly categoryService = inject(CategoryService);
   private readonly categoryStore = inject(CategoryStore);
+  private readonly notificationService = inject(NotificationService);
+  private readonly snackBar = inject(MatSnackBar);
+
   protected readonly $categories = this.categoryStore.$categories;
 
   protected readonly dataSource = new MatTableDataSource<Category>();
@@ -42,6 +52,11 @@ export class CategoryComponent {
   protected readonly $sort = viewChild(MatSort);
 
   constructor() {
+    this.setupTableEffect();
+    this.setupNotificationEffect();
+  }
+
+  private setupTableEffect() {
     effect(() => {
       const data = this.$categories();
       const paginator = this.$paginator();
@@ -51,6 +66,32 @@ export class CategoryComponent {
       this.dataSource.paginator = paginator ?? null;
       this.dataSource.sort = sort ?? null;
     });
+  }
+
+  private setupNotificationEffect() {
+    effect(() => {
+      const message = this.notificationService.$message();
+      if (message) {
+        this.snackBar.open(message, 'INFO', {
+          duration: 3000,
+          horizontalPosition: 'left',
+          verticalPosition: 'top',
+        });
+        this.notificationService.clear();
+      }
+    });
+  }
+
+  protected delete(id: number) {
+    this.categoryService
+      .delete(id)
+      .pipe(
+        tap(() => {
+          this.categoryStore.reload();
+          this.notificationService.notify('ELIMINADO');
+        }),
+      )
+      .subscribe();
   }
 
   protected applyFilter(event: Event) {

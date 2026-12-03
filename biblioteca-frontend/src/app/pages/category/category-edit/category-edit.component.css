@@ -1,0 +1,27 @@
+.example-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  background-color: #ffffff;
+}
+
+.example-container > mat-form-field {
+  width: 100%;
+}
+
+.toggle-field {
+  padding: 0.25rem 0 0.75rem;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.invalid {
+  color: red;
+}

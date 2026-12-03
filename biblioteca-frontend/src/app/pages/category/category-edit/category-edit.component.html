@@ -1,1 +1,74 @@
-<p>category-edit works!</p>
+<form [formRoot]="categoryForm.$form" class="example-container" (submit)="operate()">
+  <mat-form-field>
+    <mat-label>ID</mat-label>
+    <input matInput placeholder="ID" [formField]="categoryForm.$form.id" />
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Nombre</mat-label>
+    <input matInput placeholder="Nombre de la categoría" [formField]="categoryForm.$form.nombre" />
+    @if (
+      categoryForm.$form.nombre().errors().some((error) => error.kind === 'required') &&
+      categoryForm.$form.nombre().touched()
+    ) {
+      <small class="invalid">El nombre es obligatorio</small>
+    }
+    @if (
+      categoryForm.$form.nombre().errors().some((error) => error.kind === 'minLength') &&
+      categoryForm.$form.nombre().touched()
+    ) {
+      <small class="invalid">La longitud mínima es de 3 caracteres</small>
+    }
+    @if (
+      categoryForm.$form.nombre().errors().some((error) => error.kind === 'maxLength') &&
+      categoryForm.$form.nombre().touched()
+    ) {
+      <small class="invalid">La longitud máxima es de 50 caracteres</small>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Descripción</mat-label>
+    <input
+      matInput
+      placeholder="Descripción de la categoría"
+      [formField]="categoryForm.$form.descripcion"
+    />
+    @if (
+      categoryForm.$form.descripcion().errors().some((error) => error.kind === 'required') &&
+      categoryForm.$form.descripcion().touched()
+    ) {
+      <small class="invalid">La descripción es obligatoria</small>
+    }
+    @if (
+      categoryForm.$form.descripcion().errors().some((error) => error.kind === 'minLength') &&
+      categoryForm.$form.descripcion().touched()
+    ) {
+      <small class="invalid">La longitud mínima es de 5 caracteres</small>
+    }
+    @if (
+      categoryForm.$form.descripcion().errors().some((error) => error.kind === 'maxLength') &&
+      categoryForm.$form.descripcion().touched()
+    ) {
+      <small class="invalid">La longitud máxima es de 150 caracteres</small>
+    }
+  </mat-form-field>
+
+  <div class="toggle-field">
+    <mat-slide-toggle [formField]="categoryForm.$form.estado">
+      Estado: {{ categoryForm.$model().estado ? 'Activa' : 'Inactiva' }}
+    </mat-slide-toggle>
+  </div>
+
+  <div class="form-actions">
+    <button mat-flat-button type="submit" [disabled]="categoryForm.isInvalid()">
+      <span>Guardar</span>
+      <mat-icon>done</mat-icon>
+    </button>
+
+    <button mat-flat-button type="button" class="cancel-button" routerLink="/pages/category">
+      <span>Cancelar</span>
+      <mat-icon>cancel</mat-icon>
+    </button>
+  </div>
+</form>
