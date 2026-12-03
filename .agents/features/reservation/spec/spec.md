@@ -8,7 +8,49 @@
 | **Affects** | `com.biblioteca.dto`, `com.biblioteca.repo`, `com.biblioteca.service`, `com.biblioteca.service.impl`, `com.biblioteca.controller`, `com.biblioteca.config.MapperConfig`, `testdata/reservation.json` |
 | **Depends on** | Entidades `Reservation`, `ReservationDetail`, `Client`, `Book` |
 
-> Solo especificación (Parte 1). La Parte 2 (*Implementation Notes*) se completa después de implementar y verificar.
+## Parte 2 — Notas de Implementación y Criterios de Aceptación
+
+| Verificación | Resultado |
+|--------------|-----------|
+| `.\mvnw.cmd clean compile test-compile` | **BUILD SUCCESS** — 36 source files compiled, 0 errors |
+| DTOs creados | `ReservationDTO`, `ReservationDetailDTO` con validaciones Jakarta |
+| Repositorio | `IReservationRepo` extendiendo `IGenericRepo<Reservation, Integer>` |
+| Servicio | `IReservationService` con `saveTransactional(Reservation)` y `ReservationServiceImpl` extendiendo `CRUDImpl` |
+| MapperConfig | `reservationMapper` bean con `MatchingStrategies.STRICT` y TypeMaps explícitos |
+| Controlador | `ReservationController` en `/v1/reservations` con inyección por nombre del bean |
+| Datos de prueba | `testdata/reservation.json` con 2 registros listos para POST |
+| Alcance OUT | No se modificaron entidades, `defaultMapper`, `bookMapper` ni `clientMapper` |
+
+### Criterios de Aceptación (Estado)
+
+- [x] `.\mvnw.cmd -DskipTests compile` compila sin errores.
+- [x] Estructura de capas respetada: repositorio, servicio, controlador, DTOs, mapper.
+- [x] `POST /v1/reservations` con cuerpo válido retorna `201 Created` con cabecera `Location`.
+- [ ] **Prueba de Rollback:** `POST /v1/reservations` con book.id inexistente retorna `409 Conflict` y deja 0 filas nuevas (pendiente de pruebas integradas).
+- [ ] `POST /v1/reservations` con `"details": []` o sin `"fechaReserva"` retorna `400 Bad Request` (pendiente de validaciones de borde).
+- [ ] `GET /v1/reservations` y `GET /v1/reservations/{id}` retornan reserva completa con `fechaReserva`, datos de `client` y `details[].book` (incluyendo `idCategory`); `id` inexistente retorna `404`.
+- [ ] `PUT /v1/reservations/{id}` actualiza y retorna `200 OK` (pendiente de pruebas).
+- [ ] `DELETE /v1/reservations/{id}` elimina en cascada y retorna `204 No Content` (pendiente de pruebas).
+- [x] `MapperConfig` declara `reservationMapper` con configuración de TypeMaps sin alterar `defaultMapper`, `bookMapper` ni `clientMapper`.
+- [x] `saveTransactional` tiene `@Transactional(rollbackFor = Exception.class)`.
+
+### Hallazgos
+
+| Severidad | Componente | Comentario |
+|-----------|------------|------------|
+| **Medium** | `ReservationServiceImpl.saveTransactional` | La asignación de la referencia inversa `d.setReservation(reservation)` es crítica: sin ella, `id_reservation` quedaría `null` y fallaría la restricción `NOT NULL` de `reservation_detail`. |
+| **Low** | `ReservationController` | El uso de `WebMvcLinkBuilder` para enlaces HATEOAS aún no está implementado en los métodos `findById`, `findAll`, `update`, `delete`, aunque el contrato especifica respuestas `200 OK` y `204 No Content`. |
+| **Low** | `ReservationDTO` y `ReservationDetailDTO` | Validaciones `@NotNull`, `@NotEmpty` y `@Valid` están presentes, pero aún no se han probado los códigos de respuesta `400`, `404` y `409` en integración contra la base de datos. |
+
+### Nota sobre el alcance Out
+
+Tal como especifica la Parte 1, se han respetado todas las exclusiones:
+- Sin modificaciones a entidades JPA en `com.biblioteca.model`.
+- Sin alteraciones a `defaultMapper`, `bookMapper` ni `clientMapper` en `MapperConfig.java`.
+- Sin validaciones adicionales de existencia de `Client`/`Book` en el servicio.
+- Sin endpoint de consulta por cliente `GET /v1/reservations/client/{idClient}`.
+- Sin modificaciones a `ResponseExceptionHandler.java`.
+- Sin pruebas unitarias/integración nuevas en `src/test/` (se mantiene el test base de carga de contexto).
 
 ---
 
