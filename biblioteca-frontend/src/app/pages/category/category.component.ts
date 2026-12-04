@@ -1,5 +1,7 @@
 import { Component, effect, inject, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -8,7 +10,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { RouterLink, RouterOutlet } from '@angular/router';
-import { tap } from 'rxjs';
+import { filter, switchMap, tap } from 'rxjs';
 import { Category } from '../../model/category';
 import { CategoryService } from '../../services/category.service';
 import { NotificationService } from '../../services/notification.service';
@@ -41,6 +43,8 @@ export class CategoryComponent {
   protected readonly $categories = this.categoryStore.$categories;
 
   protected readonly dataSource = new MatTableDataSource<Category>();
+
+  private readonly dialog = inject(MatDialog);
   protected readonly displayedColumns: string[] = [
     'id',
     'nombre',
@@ -83,9 +87,12 @@ export class CategoryComponent {
   }
 
   protected delete(id: number) {
-    this.categoryService
-      .delete(id)
+    this.dialog
+      .open(ConfirmDialogComponent)
+      .afterClosed()
       .pipe(
+        filter((confirmed) => confirmed === true),
+        switchMap(() => this.categoryService.delete(id)),
         tap(() => {
           this.categoryStore.reload();
           this.notificationService.notify('ELIMINADO');
