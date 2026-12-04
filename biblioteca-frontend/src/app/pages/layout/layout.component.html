@@ -96,6 +96,18 @@
         <span>Reservas</span>
       </button>
       <mat-divider></mat-divider>
+      <button
+        class="myButton"
+        [routerLinkActive]="['active']"
+        mat-menu-item
+        type="button"
+        (click)="sidenav.toggle()"
+        routerLink="/pages/report"
+      >
+        <mat-icon>bar_chart</mat-icon>
+        <span>Reportes</span>
+      </button>
+      <mat-divider></mat-divider>
     </mat-sidenav>
 
     <mat-sidenav-content>

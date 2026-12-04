@@ -1,5 +1,6 @@
 package com.biblioteca.service.impl;
 
+import com.biblioteca.dto.IReservationProcDTO;
 import com.biblioteca.model.Reservation;
 import com.biblioteca.repo.IReservationRepo;
 import com.biblioteca.repo.IGenericRepo;
@@ -35,6 +36,11 @@ public class ReservationServiceImpl extends CRUDImpl<Reservation, Integer> imple
     @Override
     public List<Reservation> searchByDates(LocalDateTime date1, LocalDateTime date2) {
         return repo.searchByDates(date1, date2);
+    }
+
+    @Override
+    public List<IReservationProcDTO> callProcedureOrFunctionProjection() {
+        return repo.callProcedureOrFunctionProjection();
     }
 
     @Override

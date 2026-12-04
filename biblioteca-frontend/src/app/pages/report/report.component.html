@@ -1,0 +1,22 @@
+<section class="report-container">
+  <h2>Reportes de Reservas</h2>
+
+  <div class="button-group">
+    <button mat-flat-button type="button">Líneas</button>
+    <button mat-flat-button type="button">Barras</button>
+    <button mat-flat-button type="button">Dona</button>
+    <button mat-flat-button type="button">Radar</button>
+    <button mat-flat-button type="button">Pastel</button>
+  </div>
+
+  <div [hidden]="true">
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <div class="button-group">
+    <button mat-flat-button type="button">Ver Reporte PDF</button>
+    <button mat-flat-button type="button">Descargar Reporte PDF</button>
+  </div>
+</section>

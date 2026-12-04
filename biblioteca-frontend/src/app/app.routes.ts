@@ -21,4 +21,9 @@ export const routes: Routes = [
         (m) => m.ReservationComponent,
       ),
   },
+  {
+    path: 'pages/report',
+    loadComponent: () =>
+      import('./pages/report/report.component').then((m) => m.ReportComponent),
+  },
 ];

@@ -1,5 +1,6 @@
 package com.biblioteca.controller;
 
+import com.biblioteca.dto.IReservationProcDTO;
 import com.biblioteca.dto.ReservationDTO;
 import com.biblioteca.dto.ReservationDetailDTO;
 import com.biblioteca.model.Reservation;
@@ -84,6 +85,11 @@ public class ReservationController {
                 .map(this::convertToDto)
                 .toList();
         return ResponseEntity.ok(list);
+    }
+
+    @GetMapping("/callProcedureProjection")
+    public ResponseEntity<List<IReservationProcDTO>> callProcedureProjection() {
+        return ResponseEntity.ok(service.callProcedureOrFunctionProjection());
     }
 
     private String normalizeBlank(String value) {

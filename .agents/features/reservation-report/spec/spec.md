@@ -195,12 +195,39 @@ Ordenar por `min(r.fecha_reserva) ASC` evita que el eje X de los gráficos futur
 
 ## Files
 
-_(Pendiente)_
+### Backend (`biblioteca-backend/`)
+
+- Creado `src/main/resources/sql/fn_reservations_by_date.sql`: script PL/pgSQL `fn_reservations_by_date()` devolviendo `TABLE (quantity INT, reservationdate TEXT)` ordenado cronológicamente por `min(r.fecha_reserva) ASC`.
+- Creado `src/main/java/com/biblioteca/dto/IReservationProcDTO.java`: interfaz de proyección JPA (`getQuantity()`, `getReservationdate()`).
+- Modificado `src/main/java/com/biblioteca/repo/IReservationRepo.java`: agregado `callProcedureOrFunctionProjection()` con `@Query(value = "select * from fn_reservations_by_date()", nativeQuery = true)`.
+- Modificado `src/main/java/com/biblioteca/service/IReservationService.java`: declarado `List<IReservationProcDTO> callProcedureOrFunctionProjection();`.
+- Modificado `src/main/java/com/biblioteca/service/impl/ReservationServiceImpl.java`: implementado `callProcedureOrFunctionProjection()` delegando en `repo`.
+- Modificado `src/main/java/com/biblioteca/controller/ReservationController.java`: agregado `@GetMapping("/callProcedureProjection")`.
+
+### Frontend (`biblioteca-frontend/src/app/`)
+
+- Creado `pages/report/report.component.ts`: componente standalone con `imports: [MatButtonModule, MatDividerModule]`, `selector: 'app-report'`.
+- Creado `pages/report/report.component.html`: título *Reportes de Reservas*, botones `Líneas`, `Barras`, `Dona`, `Radar`, `Pastel`, contenedor oculto `<div [hidden]="true"><canvas id="canvas"></canvas></div>`, `<mat-divider>` y botones `Ver Reporte PDF` / `Descargar Reporte PDF`.
+- Creado `pages/report/report.component.css`: estilos `.report-container` y `.button-group`.
+- Modificado `app.routes.ts`: agregada ruta lazy `pages/report`.
+- Modificado `pages/layout/layout.component.html`: agregado botón **Reportes** (`routerLink="/pages/report"`, ícono `bar_chart`) y `<mat-divider>` en el `<mat-sidenav>`.
 
 ## Deviations from Part 1
 
-_(Pendiente)_
+Sin desviaciones respecto a la Parte 1.
 
 ## Verification
 
-_(Pendiente)_
+### Compilación, pruebas y build ejecutados
+
+- **Backend (`biblioteca-backend/`)**:
+  - `.\mvnw.cmd -DskipTests compile`: **exit code 0** (38 archivos Java compilados; recurso SQL copiado a `target/classes/sql/fn_reservations_by_date.sql`).
+  - `.\mvnw.cmd test`: **exit code 0** — 1 prueba ejecutada (`BibliotecaBackendApplicationTests.contextLoads`) conectando con PostgreSQL en Supabase, 0 fallos, 0 omitidas. Nota: no existen pruebas específicas que invoquen `GET /v1/reservations/callProcedureProjection` ni `fn_reservations_by_date()`.
+- **Frontend (`biblioteca-frontend/`)**:
+  - `npx ngc --noEmit -p tsconfig.app.json`: **exit code 0**.
+  - `npm test -- --watch=false`: **exit code 0** — 1 archivo de prueba (`src/app/app.spec.ts`), 2 pruebas aprobadas (`should create the app`, `should render layout toolbar title`). Nota: no existen pruebas unitarias específicas para `ReportComponent`.
+  - `npm run build`: **exit code 0** (ejecutado con acceso a red para el inlining de Google Fonts `Roboto`; chunk inicial de 984.75 kB con advertencia frente al umbral de 500.00 kB y dentro del límite de error de 1.00 MB, más chunk diferido `report-component` de 1.25 kB en `dist/biblioteca-frontend`).
+
+### Pruebas en ejecución (Supabase SQL, backend HTTP y navegador)
+
+- **No ejecutadas en esta sesión**: no se ejecutó `fn_reservations_by_date.sql` en el SQL Editor de Supabase (requisito previo manual indicado en la Parte 1), no se levantó el servidor Spring Boot (`spring-boot:run`) para probar `GET /v1/reservations/callProcedureProjection`, ni se abrió la aplicación en navegador (`ng serve`) para verificar `/pages/report` y el enlace **Reportes** del menú lateral.
