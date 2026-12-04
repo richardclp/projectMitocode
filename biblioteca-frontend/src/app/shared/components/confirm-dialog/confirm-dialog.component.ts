@@ -1,32 +1,26 @@
 import { Component, inject } from '@angular/core';
-import { MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialogRef } from '@angular/material/dialog';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-confirm-dialog',
+  imports: [MatDialogModule, MatButtonModule],
   template: `
-    <mat-dialog-content>
-      <mat-dialog-title>Confirmar</mat-dialog-title>
-      <p>¿Está seguro de eliminar este registro?</p>
-    </mat-dialog-content>
-
-    <div mat-dialog-actions align="end">
-      <button mat-button (click)="onNoClick()">Cancelar</button>
+    <h2 mat-dialog-title>Confirmar</h2>
+    <mat-dialog-content>¿Está seguro de eliminar este registro?</mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button mat-button type="button" (click)="onNoClick()">Cancelar</button>
       <button
         mat-flat-button
+        type="button"
         class="cancel-button"
         [mat-dialog-close]="true"
         cdkFocusInitial
-        >Eliminar</button
       >
-    </div>
+        Eliminar
+      </button>
+    </mat-dialog-actions>
   `,
-  styles: [],
-  standalone: true,
-  imports: [MatDialogModule, MatButtonModule],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class ConfirmDialogComponent {
   private readonly dialogRef = inject(MatDialogRef<ConfirmDialogComponent>);
