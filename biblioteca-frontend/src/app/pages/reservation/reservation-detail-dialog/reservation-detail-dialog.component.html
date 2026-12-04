@@ -1,0 +1,33 @@
+<h2 mat-dialog-title>Detalle de la Reserva #{{ reservation.id }}</h2>
+
+<mat-dialog-content class="dialog-content">
+  <dl class="detail-grid">
+    <dt>Cliente</dt>
+    <dd>{{ reservation.client.nombres }} {{ reservation.client.apellidos }}</dd>
+
+    <dt>Cédula</dt>
+    <dd>{{ reservation.client.cedula }}</dd>
+
+    <dt>Correo</dt>
+    <dd>{{ reservation.client.email }}</dd>
+
+    <dt>Fecha</dt>
+    <dd>{{ reservation.fechaReserva | date: 'dd/MM/yyyy HH:mm' }}</dd>
+  </dl>
+
+  <h3>Libros reservados</h3>
+  <mat-list>
+    @for (detail of reservation.details; track detail.id ?? $index) {
+      <mat-list-item>
+        <span matListItemTitle>{{ detail.book.titulo }}</span>
+        <span matListItemLine>{{ detail.book.autor }} — ISBN: {{ detail.book.isbn }}</span>
+      </mat-list-item>
+    } @empty {
+      <p>No hay libros registrados en esta reserva.</p>
+    }
+  </mat-list>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Cerrar</button>
+</mat-dialog-actions>

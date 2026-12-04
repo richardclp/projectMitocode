@@ -14,4 +14,11 @@ export const routes: Routes = [
         (m) => m.ReservationWizardComponent,
       ),
   },
+  {
+    path: 'pages/reservation',
+    loadComponent: () =>
+      import('./pages/reservation/reservation.component').then(
+        (m) => m.ReservationComponent,
+      ),
+  },
 ];

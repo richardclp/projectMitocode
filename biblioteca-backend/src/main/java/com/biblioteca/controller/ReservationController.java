@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
@@ -62,6 +63,34 @@ public class ReservationController {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/search/client")
+    public ResponseEntity<List<ReservationDTO>> searchByClient(@RequestBody FilterReservationDTO dto) {
+        String cedula = normalizeBlank(dto.cedula());
+        String fullname = normalizeBlank(dto.fullname());
+        List<ReservationDTO> list = service.searchByClient(cedula, fullname).stream()
+                .map(this::convertToDto)
+                .toList();
+        return ResponseEntity.ok(list);
+    }
+
+    @GetMapping("/search/dates")
+    public ResponseEntity<List<ReservationDTO>> searchByDates(
+            @RequestParam String date1,
+            @RequestParam String date2) {
+        LocalDateTime start = LocalDateTime.parse(date1);
+        LocalDateTime end = LocalDateTime.parse(date2);
+        List<ReservationDTO> list = service.searchByDates(start, end).stream()
+                .map(this::convertToDto)
+                .toList();
+        return ResponseEntity.ok(list);
+    }
+
+    private String normalizeBlank(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    public record FilterReservationDTO(String cedula, String fullname) {}
 
     private Reservation convertToEntity(ReservationDTO dto) {
         return reservationMapper.map(dto, Reservation.class);

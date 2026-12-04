@@ -210,12 +210,40 @@ Si el usuario busca solo por `cedula`, `fullname` se envía `null` (y viceversa)
 
 ## Files
 
-_(Pendiente)_
+### Backend (`biblioteca-backend/src/main/java/com/biblioteca/`)
+
+- Modificado `repo/IReservationRepo.java`: agregadas las consultas JPQL `searchByClient(@Param("cedula") String cedula, @Param("fullname") String fullname)` (con guardas `IS NOT NULL` y `CAST(:fullname AS string)`) y `searchByDates(@Param("date1") LocalDateTime date1, @Param("date2") LocalDateTime date2)`.
+- Modificado `service/IReservationService.java`: declarados `searchByClient(String cedula, String fullname)` y `searchByDates(LocalDateTime date1, LocalDateTime date2)`.
+- Modificado `service/impl/ReservationServiceImpl.java`: implementados ambos métodos delegando en `repo`.
+- Modificado `controller/ReservationController.java`: declarado `public record FilterReservationDTO(String cedula, String fullname) {}`, agregados `@PostMapping("/search/client")` (normalizando cadenas en blanco a `null` y recortando espacios) y `@GetMapping("/search/dates")` (parseando `date1` y `date2` con `LocalDateTime.parse(...)`), mapeando los resultados a `ReservationDTO`.
+- Modificado `exception/ResponseExceptionHandler.java`: agregado `@ExceptionHandler(DateTimeParseException.class)` retornando `400 BAD_REQUEST` con `CustomErrorTemplate` (*"Formato de fecha inválido; use yyyy-MM-ddTHH:mm:ss"*).
+
+### Frontend (`biblioteca-frontend/src/app/`)
+
+- Creado `model/filter-reservation-dto.ts`: clase `FilterReservationDTO(cedula: string | null, fullname: string | null)`.
+- Modificado `services/reservation.service.ts`: agregados `searchByClient(dto: FilterReservationDTO)` y `searchDates(date1: string, date2: string): HttpResourceRequest`.
+- Creado `store/reservation-search.store.ts`: `@Service({ autoProvided: false })` con `allResource`, `datesResource`, `$reservations`, `$loading` (incluyendo estado de carga para cliente, fechas y carga inicial), efectos de sincronización y métodos `loadAll()`, `searchByDates(date1, date2)` (re-disparando `datesResource.reload()` si los parámetros coinciden) y `searchByClient(dto)`.
+- Creado `pages/forms/reservation-search.form.ts`: `@Service({ autoProvided: false })` con Signal Forms (`cedula` con `maxLength(15)`, `fullname` con `maxLength(70)`, `startDate`, `endDate`), `isClientValid()`, `isDatesValid()`, `value()` y `reset()`.
+- Creado `pages/reservation/reservation-detail-dialog/reservation-detail-dialog.component.{ts,html,css}`: modal `MatDialog` que recibe `Reservation` vía `MAT_DIALOG_DATA` y muestra datos del cliente, fecha (`dd/MM/yyyy HH:mm`) y lista de libros (`titulo`, `autor`, `ISBN`).
+- Creado `pages/reservation/reservation.component.{ts,html,css}`: vista con `MatTabGroup` (*Por Cliente* y *Por Fechas*), botones *Buscar* y *Ver todas*, `MatTable` (`FECHA`, `CLIENTE`, `LIBROS RESERVADOS`, `ACCIONES`), `MatPaginator` y apertura de `ReservationDetailDialogComponent`.
+- Modificado `app.routes.ts`: registrada la ruta lazy `pages/reservation`.
 
 ## Deviations from Part 1
 
-_(Pendiente)_
+Sin desviaciones respecto a la Parte 1. (Nota: en `reservation-search.store.ts` se añadió `$clientLoading` para reflejar el estado de carga durante `searchByClient`, y `ReservationComponent` vincula `MatPaginator` opcional contemplado en la especificación).
 
 ## Verification
 
-_(Pendiente)_
+### Compilación, pruebas y build ejecutados
+
+- **Backend (`biblioteca-backend/`)**:
+  - `.\mvnw.cmd -DskipTests compile`: **exit code 0** (37 archivos Java compilados).
+  - `.\mvnw.cmd test`: **exit code 0** — 1 prueba ejecutada (`BibliotecaBackendApplicationTests.contextLoads`) conectando con PostgreSQL en Supabase, 0 fallos, 0 omitidas. Nota: no existen pruebas unitarias ni de integración específicas para las consultas JPQL `searchByClient` / `searchByDates` ni para `DateTimeParseException`.
+- **Frontend (`biblioteca-frontend/`)**:
+  - `npx ngc --noEmit -p tsconfig.app.json`: **exit code 0** (valida también la compatibilidad en compilación de `[formField]` sobre `matStartDate` y `matEndDate`).
+  - `npm test -- --watch=false`: **exit code 0** — 1 archivo de prueba (`src/app/app.spec.ts`), 2 pruebas aprobadas (`should create the app`, `should render layout toolbar title`). Nota: no existen pruebas unitarias específicas para `ReservationComponent`, `ReservationDetailDialogComponent`, `ReservationSearchStore` ni `ReservationSearchForm`.
+  - `npm run build`: **exit code 0** (ejecutado con acceso a red para el inlining de Google Fonts `Roboto`; chunk inicial de 982.26 kB con advertencia frente al umbral de 500.00 kB y dentro del límite de error de 1.00 MB, más chunk diferido `reservation-component` de 55.77 kB en `dist/biblioteca-frontend`).
+
+### Pruebas en ejecución (backend HTTP y navegador)
+
+- **No ejecutadas en esta sesión**: no se levantó el servidor Spring Boot (`spring-boot:run`) ni se probó la aplicación en navegador (`ng serve`) para verificar de extremo a extremo la navegación desde el menú lateral, las consultas reales contra PostgreSQL (`POST /v1/reservations/search/client`, `GET /v1/reservations/search/dates`, `400 Bad Request` ante fecha sin hora), el funcionamiento en runtime de `[formField]` con `MatDateRangeInput`, ni el diálogo modal de detalle.

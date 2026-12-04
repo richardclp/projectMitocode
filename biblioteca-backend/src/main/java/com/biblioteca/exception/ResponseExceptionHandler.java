@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.stream.Collectors;
 
 @RestControllerAdvice
@@ -49,6 +50,16 @@ public class ResponseExceptionHandler {
                 .collect(Collectors.joining(", "));
 
         CustomErrorTemplate error = new CustomErrorTemplate(LocalDateTime.now(), msg, request.getDescription(false));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    @ExceptionHandler(DateTimeParseException.class)
+    public ResponseEntity<CustomErrorTemplate> handleDateTimeParseException(DateTimeParseException ex, WebRequest request) {
+        CustomErrorTemplate error = new CustomErrorTemplate(
+                LocalDateTime.now(),
+                "Formato de fecha inválido; use yyyy-MM-ddTHH:mm:ss",
+                request.getDescription(false)
+        );
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
     }
 }

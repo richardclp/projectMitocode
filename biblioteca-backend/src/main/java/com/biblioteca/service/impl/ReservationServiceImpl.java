@@ -8,6 +8,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class ReservationServiceImpl extends CRUDImpl<Reservation, Integer> implements IReservationService {
@@ -22,6 +25,16 @@ public class ReservationServiceImpl extends CRUDImpl<Reservation, Integer> imple
 
         // Paso 2: Guardar la reserva con cascada
         return repo.save(reservation);
+    }
+
+    @Override
+    public List<Reservation> searchByClient(String cedula, String fullname) {
+        return repo.searchByClient(cedula, fullname);
+    }
+
+    @Override
+    public List<Reservation> searchByDates(LocalDateTime date1, LocalDateTime date2) {
+        return repo.searchByDates(date1, date2);
     }
 
     @Override
