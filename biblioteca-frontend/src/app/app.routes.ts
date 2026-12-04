@@ -22,5 +22,12 @@ export const routes: Routes = [
       { path: 'edit/:id', component: ClientEditComponent },
     ],
   },
-  { path: 'pages/book', component: BookComponent },
+  {
+    path: 'pages/book',
+    component: BookComponent,
+    children: [
+      { path: 'new', component: BookEditComponent },
+      { path: 'edit/:id', component: BookEditComponent },
+    ],
+  },
 ];

@@ -1,1 +1,79 @@
-<p>book works!</p>
+<router-outlet></router-outlet>
+
+<mat-form-field>
+  <mat-label>Filtrar libros</mat-label>
+  <input
+    matInput
+    (keyup)="applyFilter($event)"
+    placeholder="Ej. Cien a�os de soledad..."
+    #input
+  />
+</mat-form-field>
+
+<div class="mat-shadow-2">
+  <table mat-table [dataSource]="dataSource" matSort>
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+      <td mat-cell *matCellDef="let row">{{ row.id }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="titulo">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Título</th>
+      <td mat-cell *matCellDef="let row">{{ row.titulo }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="autor">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Autor</th>
+      <td mat-cell *matCellDef="let row">{{ row.autor }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="isbn">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>ISBN</th>
+      <td mat-cell *matCellDef="let row">{{ row.isbn }}</td>
+    </ng-container>
+
+    <ng-container matColumnDefinition="disponible">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Disponible</th>
+      <td mat-cell *matCellDef="let row">{{ row.disponible ? 'Disponible' : 'No disponible' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>ACCIONES</th>
+      <td mat-cell *matCellDef="let row">
+        <div class="actions-cell">
+          <button mat-flat-button type="button" [routerLink]="['edit', row.id]">
+            <span>Editar</span>
+            <mat-icon>edit</mat-icon>
+          </button>
+
+          <button mat-flat-button type="button" class="cancel-button" (click)="delete(row.id)">
+            <span>Eliminar</span>
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell" colspan="5">No hay libros que coincidan con "{{ input.value }}"</td>
+    </tr>
+  </table>
+
+  <mat-paginator
+    [pageSizeOptions]="[3, 10, 25, 100]"
+    aria-label="Seleccionar página de libros"
+  ></mat-paginator>
+
+  <button
+    mat-fab
+    type="button"
+    class="fab-add"
+    routerLink="/pages/book/new"
+    aria-label="Nuevo libro"
+  >
+    <mat-icon>add</mat-icon>
+  </button>
+</div>

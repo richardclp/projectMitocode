@@ -1,0 +1,48 @@
+<form [formGroup]="bookForm.form()" (ngSubmit)="operate()">
+  <mat-form-field appearance="fill">
+    <mat-label>ID</mat-label>
+    <input matInput formControlName="id" disabled>
+  </mat-form-field>
+
+  <mat-form-field appearance="fill">
+    <mat-label>Categoría</mat-label>
+    <mat-select [formField]="bookForm.$form.idCategory">
+      @for (cat of $categories(); track cat.id) {
+        <mat-option [value]="cat.id">{{ cat.nombre }}</mat-option>
+      }
+      @if (
+        bookForm.$form.idCategory().errors().some((error) => error.kind === 'required') &&
+        bookForm.$form.idCategory().touched()
+      ) {
+        <small class="invalid">La categoría es obligatoria</small>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="fill">
+    <mat-label>Título</mat-label>
+    <input matInput formControlName="titulo" maxlength="100">
+  </mat-form-field>
+
+  <mat-form-field appearance="fill">
+    <mat-label>Autor</mat-label>
+    <input matInput formControlName="autor" maxlength="100">
+  </mat-form-field>
+
+  <mat-form-field appearance="fill">
+    <mat-label>ISBN</mat-label>
+    <input matInput formControlName="isbn" maxlength="20">
+  </mat-form-field>
+
+  <mat-form-field appearance="fill">
+    <mat-label>Disponible</mat-label>
+    <mat-slide-toggle formControlName="disponible">
+      {{ bookForm.$model().disponible ? 'Disponible' : 'No disponible' }}
+    </mat-slide-toggle>
+  </mat-form-field>
+
+  <div mat-dialog-actions>
+    <button mat-button type="button" class="cancel-button" routerLink="/pages/book">Cancelar</button>
+    <button mat-raised-button color="primary" type="submit">{{ $isEdit() ? 'Actualizar' : 'Crear' }}</button>
+  </div>
+</form>
