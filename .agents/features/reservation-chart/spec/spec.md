@@ -175,12 +175,28 @@ Las rutas son relativas a `biblioteca-frontend/`:
 
 ## Files
 
-_(Pendiente)_
+Relativos a `biblioteca-frontend/`:
+
+- Modificados `package.json` y `package-lock.json`: instalada la dependencia `"chart.js": "^4.6.2"`.
+- Creado `src/app/model/reservation-proc.ts`: interfaz `ReservationProc` (`quantity: number`, `reservationdate: string`).
+- Modificado `src/app/services/reservation.service.ts`: agregada `readonly procedureUrl = `${this.url}/callProcedureProjection`;` sin alterar `saveTransactional`, `searchByClient` ni `searchDates`.
+- Creado `src/app/store/report.store.ts`: store `@Service({ autoProvided: false })` con `httpResource<ReservationProc[]>(() => this.reservationService.procedureUrl, { defaultValue: [] })` y señales `$chartData`, `$loading` y `$error`.
+- Modificado `src/app/pages/report/report.component.ts`: provisto `ReportStore`, importado `Chart, ChartType` de `'chart.js/auto'`, señales `$chart`, `$chartType` (`'line'` inicial), `$chartData`, `$loading`, `effect()` reactivo, `renderChart()` envuelto en `untracked()` destruyendo la instancia previa y aplicando escalas cartesianas solo para `'line'` / `'bar'`, limpieza en `DestroyRef.onDestroy` y método `change(type)`.
+- Modificado `src/app/pages/report/report.component.html`: conectados los 5 botones (`Líneas`, `Barras`, `Dona`, `Radar`, `Pastel`) a `change(...)`, mensaje `@if ($loading())` y contenedor `<div [hidden]="!$chart()" class="chart-wrapper"><canvas id="canvas"></canvas></div>`.
+- Modificado `src/app/pages/report/report.component.css`: agregada la regla `.chart-wrapper { width: 100%; max-width: 780px; }`.
 
 ## Deviations from Part 1
 
-_(Pendiente)_
+Sin desviaciones respecto a la Parte 1. (Nota menor: en `report.component.ts` se agregó limpieza con `DestroyRef.onDestroy` para destruir la instancia activa de `Chart` al salir de la ruta `/pages/report`).
 
 ## Verification
 
-_(Pendiente)_
+### Compilación, pruebas unitarias y build ejecutados (en `biblioteca-frontend/`)
+
+- `npx ngc --noEmit -p tsconfig.app.json`: **exit code 0** (sin errores de tipos ni plantillas).
+- `npm test -- --watch=false`: **exit code 0** — 1 archivo de prueba (`src/app/app.spec.ts`), 2 pruebas aprobadas (`should create the app`, `should render layout toolbar title`). Nota: no existen pruebas unitarias específicas para `ReportComponent` ni `ReportStore`.
+- `npm run build`: **exit code 0** (ejecutado con acceso a red para el inlining de Google Fonts `Roboto`; chunk inicial de 984.82 kB con advertencia frente al umbral de 500.00 kB y dentro del límite de error de 1.00 MB; `report-component` se emite en un chunk diferido de 212.06 kB que incluye `chart.js`).
+
+### Pruebas en ejecución (backend y navegador)
+
+- **No ejecutadas en esta sesión**: no se levantó el backend (`spring-boot:run`) ni se abrió `/pages/report` en el navegador (`ng serve`) para verificar en runtime la respuesta real de `GET /v1/reservations/callProcedureProjection`, el dibujado inicial de líneas ni la transición entre **Barras**, **Dona**, **Radar**, **Pastel** y **Líneas** en el `<canvas>`.

@@ -2,14 +2,18 @@
   <h2>Reportes de Reservas</h2>
 
   <div class="button-group">
-    <button mat-flat-button type="button">Líneas</button>
-    <button mat-flat-button type="button">Barras</button>
-    <button mat-flat-button type="button">Dona</button>
-    <button mat-flat-button type="button">Radar</button>
-    <button mat-flat-button type="button">Pastel</button>
+    <button mat-flat-button type="button" (click)="change('line')">Líneas</button>
+    <button mat-flat-button type="button" (click)="change('bar')">Barras</button>
+    <button mat-flat-button type="button" (click)="change('doughnut')">Dona</button>
+    <button mat-flat-button type="button" (click)="change('radar')">Radar</button>
+    <button mat-flat-button type="button" (click)="change('pie')">Pastel</button>
   </div>
 
-  <div [hidden]="true">
+  @if ($loading()) {
+    <p>Cargando estadísticas de reservas...</p>
+  }
+
+  <div [hidden]="!$chart()" class="chart-wrapper">
     <canvas id="canvas"></canvas>
   </div>
 

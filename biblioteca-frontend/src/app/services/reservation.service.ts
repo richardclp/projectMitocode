@@ -8,6 +8,7 @@ import { GenericService } from './generic.service';
 @Service()
 export class ReservationService extends GenericService<Reservation> {
   protected override url = `${environment.HOST}/v1/reservations`;
+  readonly procedureUrl = `${this.url}/callProcedureProjection`;
 
   saveTransactional(dto: Reservation) {
     return this.http.post(this.url, dto);

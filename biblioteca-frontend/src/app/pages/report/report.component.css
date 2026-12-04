@@ -17,3 +17,8 @@
   flex-wrap: wrap;
   gap: 0.75rem;
 }
+
+.chart-wrapper {
+  width: 100%;
+  max-width: 780px;
+}
