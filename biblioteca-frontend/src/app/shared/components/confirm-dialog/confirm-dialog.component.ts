@@ -13,7 +13,7 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
     </mat-dialog-content>
 
     <div mat-dialog-actions align="end">
-      <button mat-button (click="onNoClick()">Cancelar</button>
+      <button mat-button (click)="onNoClick()">Cancelar</button>
       <button
         mat-flat-button
         class="cancel-button"
