@@ -1,0 +1,174 @@
+<mat-stepper linear #stepper class="wizard">
+  <!-- Paso 1: Cliente y Fecha -->
+  <mat-step [completed]="$step1Completed()">
+    <ng-template matStepLabel>Cliente y Fecha</ng-template>
+
+    <div class="step-container">
+      <mat-form-field>
+        <mat-label>Cliente</mat-label>
+        <mat-select [formField]="wizardForm.$form.idClient">
+          @for (client of $clients(); track client.id) {
+            <mat-option [value]="client.id">
+              {{ client.nombres }} {{ client.apellidos }} — {{ client.cedula }}
+            </mat-option>
+          }
+        </mat-select>
+        @if (
+          wizardForm.$form.idClient().errors().some((error) => error.kind === 'required') &&
+          wizardForm.$form.idClient().touched()
+        ) {
+          <small class="invalid">El cliente es obligatorio</small>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Fecha de reserva</mat-label>
+        <input
+          matInput
+          [matDatepicker]="picker"
+          [min]="minDate"
+          [formField]="wizardForm.$form.fechaReserva"
+        />
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+        @if (
+          wizardForm.$form.fechaReserva().errors().some((error) => error.kind === 'required') &&
+          wizardForm.$form.fechaReserva().touched()
+        ) {
+          <small class="invalid">La fecha de reserva es obligatoria</small>
+        }
+      </mat-form-field>
+
+      <div class="actions">
+        <button mat-flat-button type="button" matStepperNext [disabled]="!$step1Completed()">
+          <span>Siguiente</span>
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </div>
+    </div>
+  </mat-step>
+
+  <!-- Paso 2: Selección de Libros -->
+  <mat-step [completed]="$selectedBooks().length > 0">
+    <ng-template matStepLabel>Selección de Libros</ng-template>
+
+    <div class="step-container">
+      <mat-form-field>
+        <mat-label>Buscar libro</mat-label>
+        <input
+          matInput
+          [value]="$bookFilter()"
+          (input)="onFilterInput($event)"
+          placeholder="Título, autor o ISBN"
+        />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      @if ($loading()) {
+        <p>Cargando catálogo de libros...</p>
+      } @else {
+        <div class="book-grid">
+          @for (book of $filteredBooks(); track book.id) {
+            <mat-card
+              class="book-card"
+              [class.book-card-selected]="isSelected(book.id)"
+              [class.book-card-disabled]="!book.disponible"
+              role="button"
+              [attr.tabindex]="book.disponible ? 0 : -1"
+              [attr.aria-pressed]="isSelected(book.id)"
+              [attr.aria-disabled]="!book.disponible"
+              (click)="toggleBook(book)"
+              (keydown.enter)="toggleBook(book)"
+              (keydown.space)="$event.preventDefault(); toggleBook(book)"
+            >
+              <mat-card-header>
+                <mat-card-title>{{ book.titulo }}</mat-card-title>
+                <mat-card-subtitle>{{ book.autor }}</mat-card-subtitle>
+              </mat-card-header>
+              <mat-card-content>
+                <p>ISBN: {{ book.isbn }}</p>
+                <p>Estado: {{ book.disponible ? 'Disponible' : 'No disponible' }}</p>
+              </mat-card-content>
+            </mat-card>
+          } @empty {
+            <p>No se encontraron libros que coincidan con el filtro.</p>
+          }
+        </div>
+      }
+
+      <div class="selected-summary">
+        <h3>Libros seleccionados ({{ $selectedBooks().length }})</h3>
+        @if ($selectedBooks().length > 0) {
+          <mat-chip-set aria-label="Libros seleccionados">
+            @for (book of $selectedBooks(); track book.id) {
+              <mat-chip (removed)="removeBook(book.id)">
+                {{ book.titulo }}
+                <button
+                  matChipRemove
+                  type="button"
+                  [attr.aria-label]="'Quitar ' + book.titulo"
+                >
+                  <mat-icon>cancel</mat-icon>
+                </button>
+              </mat-chip>
+            }
+          </mat-chip-set>
+        } @else {
+          <p>Ningún libro seleccionado aún.</p>
+        }
+      </div>
+
+      <div class="actions">
+        <button mat-button type="button" matStepperPrevious>
+          <mat-icon>arrow_back</mat-icon>
+          <span>Atrás</span>
+        </button>
+
+        <button mat-flat-button type="button" (click)="nextManualStep()">
+          <span>Siguiente</span>
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </div>
+    </div>
+  </mat-step>
+
+  <!-- Paso 3: Resumen y Confirmación -->
+  <mat-step>
+    <ng-template matStepLabel>Resumen y Confirmación</ng-template>
+
+    <div class="step-container">
+      <dl class="review">
+        <dt>Cliente</dt>
+        <dd>
+          @if ($selectedClient(); as client) {
+            {{ client.nombres }} {{ client.apellidos }} — {{ client.cedula }}
+          }
+        </dd>
+
+        <dt>Fecha de reserva</dt>
+        <dd>{{ wizardForm.$model().fechaReserva | date: 'dd/MM/yyyy' }}</dd>
+
+        <dt>Libros seleccionados ({{ $selectedBooks().length }})</dt>
+        <dd>
+          <ul>
+            @for (book of $selectedBooks(); track book.id) {
+              <li>{{ book.titulo }} — {{ book.autor }}</li>
+            }
+          </ul>
+        </dd>
+      </dl>
+
+      <div class="actions">
+        <button mat-button type="button" matStepperPrevious>
+          <mat-icon>arrow_back</mat-icon>
+          <span>Atrás</span>
+        </button>
+
+        <button mat-flat-button type="button" (click)="save()" [disabled]="!$canSave()">
+          <span>Confirmar Reserva</span>
+          <mat-icon>done</mat-icon>
+        </button>
+      </div>
+    </div>
+  </mat-step>
+</mat-stepper>

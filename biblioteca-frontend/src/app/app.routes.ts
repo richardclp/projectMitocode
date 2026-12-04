@@ -7,4 +7,11 @@ export const routes: Routes = [
   { path: 'pages/category', component: CategoryComponent },
   { path: 'pages/client', component: ClientComponent },
   { path: 'pages/book', component: BookComponent },
+  {
+    path: 'pages/reservation-wizard',
+    loadComponent: () =>
+      import('./pages/reservation-wizard/reservation-wizard.component').then(
+        (m) => m.ReservationWizardComponent,
+      ),
+  },
 ];

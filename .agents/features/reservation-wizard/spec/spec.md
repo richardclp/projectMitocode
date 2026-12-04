@@ -228,12 +228,40 @@ El botón *Siguiente* del Paso 2 usa `(click)="nextManualStep()"` en lugar de `m
 
 ## Files
 
-_(Pendiente)_
+### Backend (`biblioteca-backend/src/main/java/com/biblioteca/`)
+
+- Modificado `config/MapperConfig.java`: añadidos en `reservationMapper()` los `TypeMap` explícitos entre `BookDTO` y `Book` (`BookDTO.idCategory <-> Book.category.id`).
+
+### Frontend (`biblioteca-frontend/src/app/`)
+
+- Creado `model/reservation-detail.ts`: interfaz `ReservationDetail` (`id?: number`, `book: Book`).
+- Creado `model/reservation.ts`: interfaz `Reservation` (`id?: number`, `client: Client`, `fechaReserva: string`, `details: ReservationDetail[]`).
+- Creado `services/reservation.service.ts`: servicio `@Service()` que extiende `GenericService<Reservation>` apuntando a `${environment.HOST}/v1/reservations` y expone `saveTransactional(dto: Reservation)`.
+- Creado `store/reservation-wizard.store.ts`: store `@Service({ autoProvided: false })` con `httpResource` para `clientsResource` y `booksResource` (`defaultValue: []`) y señales `$clients`, `$books` y `$loading`.
+- Creado `pages/forms/reservation-wizard.form.ts`: formulario Signal (`@Service({ autoProvided: false })`) con `ReservationWizardModel` (`idClient`, `fechaReserva`), validadores `required`, `isHeaderValid()`, `value()` y `reset()`.
+- Creado `pages/reservation-wizard/reservation-wizard.component.ts`: componente standalone del wizard de 3 pasos con `MatStepper`, `provideNativeDateAdapter()`, filtrado reactivo `$filteredBooks`, selección sin duplicados (`toggleBook`, `removeBook`), validación manual `nextManualStep()` con `MatSnackBar`, formateo `formatDate(date, "yyyy-MM-dd'T'HH:mm:ss", 'en-US')`, guardado transaccional `save()` y reinicio completo `cleanControls()`.
+- Creado `pages/reservation-wizard/reservation-wizard.component.html`: plantilla con `<mat-stepper linear #stepper class="wizard">` y sus 3 pasos (*Cliente y Fecha*, *Selección de Libros* y *Resumen y Confirmación*).
+- Creado `pages/reservation-wizard/reservation-wizard.component.css`: estilos para `.wizard`, `.step-container`, `.book-grid`, `.book-card`, `.book-card-selected`, `.book-card-disabled`, `.selected-summary`, `.actions`, `.review` e `.invalid`.
+- Modificado `app.routes.ts`: registrada la ruta `pages/reservation-wizard` mediante `loadComponent`.
 
 ## Deviations from Part 1
 
-_(Pendiente)_
+1. **Bindings de clase y accesibilidad en `reservation-wizard.component.ts` / `.html`**: se usaron `[class.book-card-selected]` y `[class.book-card-disabled]` en lugar de `[ngClass]` / `NgClass` para cumplir con `biblioteca-frontend/CLAUDE.md` (*"Do NOT use `ngClass`, use `class` bindings instead"*), y se añadieron `role="button"`, `tabindex`, `aria-pressed` y manejadores de teclado (`Enter`/`Space`) en `<mat-card>` por requisitos WCAG AA / AXE.
+2. **Nombre de propiedad `minDate` en `reservation-wizard.component.ts`**: se declaró como `protected readonly minDate = new Date();` (en lugar de `$minDate`) al no ser un Signal, coincidiendo con `[min]="minDate"` en la plantilla.
+3. **Carga diferida en `app.routes.ts`**: la ruta `pages/reservation-wizard` se registró con `loadComponent` en lugar de `component: ReservationWizardComponent` para cumplir con `biblioteca-frontend/CLAUDE.md` (*"Implement lazy loading for feature routes"*) y mantener el bundle inicial (944.24 kB) dentro del presupuesto máximo de error de 1.00 MB configurado en `angular.json` (el bundle eager con `MatStepper` + `MatDatepicker` superaba 1.00 MB con 1.13 MB).
 
 ## Verification
 
-_(Pendiente)_
+### Compilación, pruebas y build ejecutados
+
+- **Backend (`biblioteca-backend/`)**:
+  - `.\mvnw.cmd -DskipTests compile`: **exit code 0** (37 archivos Java compilados).
+  - `.\mvnw.cmd test`: **exit code 0** — 1 prueba ejecutada (`BibliotecaBackendApplicationTests.contextLoads`) con conexión real a PostgreSQL en Supabase, 0 fallos, 0 omitidas. Nota: no existen pruebas unitarias/integración específicas para `MapperConfig.reservationMapper()` o `POST /v1/reservations`.
+- **Frontend (`biblioteca-frontend/`)**:
+  - `npx ngc --noEmit -p tsconfig.app.json`: **exit code 0** (sin errores de tipos ni plantillas).
+  - `npm test -- --watch=false`: **exit code 0** — 1 archivo de prueba (`src/app/app.spec.ts`), 2 pruebas aprobadas (`should create the app`, `should render layout toolbar title`). Nota: no existen pruebas unitarias específicas para `ReservationWizardComponent`, `ReservationWizardStore` ni `ReservationWizardForm`.
+  - `npm run build`: **exit code 0** (ejecutado con acceso a red para el inlining de Google Fonts `Roboto`; chunk inicial de 944.24 kB con advertencia frente al umbral de 500.00 kB y dentro del límite de error de 1.00 MB, más chunk diferido `reservation-wizard-component` de 188.94 kB en `dist/biblioteca-frontend`).
+
+### Pruebas en ejecución (backend HTTP y navegador)
+
+- **No ejecutadas en esta sesión**: no se levantó el servidor Spring Boot (`spring-boot:run`) ni se probó la aplicación en navegador (`ng serve`) para verificar de extremo a extremo el menú lateral, los `GET /v1/clients` y `GET /v1/books`, el `MatDatepicker`, la selección/deshabilitación de tarjetas, el `POST /v1/reservations` en PostgreSQL ni el reinicio visual del `MatStepper`.
