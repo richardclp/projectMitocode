@@ -1,59 +1,81 @@
-<table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
+<router-outlet></router-outlet>
 
-  <!-- ID Column -->
-  <ng-container matColumnDef="id">
-    <th mat-header-cell *matHeaderCellDef> ID </th>
-    <td mat-cell *matCellDef="let element"> {{element.id}} </td>
-  </ng-container>
+<mat-form-field>
+  <mat-label>Filtrar clientes</mat-label>
+  <input
+    matInput
+    (keyup)="applyFilter($event)"
+    placeholder="Ej. Juan, Pérez, 12345678..."
+    #input
+  />
+</mat-form-field>
 
-  <!-- Nombres Column -->
-  <ng-container matColumnDef="nombres">
-    <th mat-header-cell *matHeaderCellDef> Nombres </th>
-    <td mat-cell *matCellDef="let element"> {{element.nombres}} </td>
-  </ng-container>
+<div class="mat-shadow-2">
+  <table mat-table [dataSource]="dataSource" matSort>
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+      <td mat-cell *matCellDef="let row">{{ row.id }}</td>
+    </ng-container>
 
-  <!-- Apellidos Column -->
-  <ng-container matColumnDef="apellidos">
-    <th mat-header-cell *matHeaderCellDef> Apellidos </th>
-    <td mat-cell *matCellDef="let element"> {{element.apellidos}} </td>
-  </ng-container>
+    <ng-container matColumnDef="nombres">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>NOMBRES</th>
+      <td mat-cell *matCellDef="let row">{{ row.nombres }}</td>
+    </ng-container>
 
-  <!-- Cédula Column -->
-  <ng-container matColumnDef="cedula">
-    <th mat-header-cell *matHeaderCellDef> Cédula </th>
-    <td mat-cell *matCellDef="let element"> {{element.cedula}} </td>
-  </ng-container>
+    <ng-container matColumnDef="apellidos">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>APELLIDOS</th>
+      <td mat-cell *matCellDef="let row">{{ row.apellidos }}</td>
+    </ng-container>
 
-  <!-- Email Column -->
-  <ng-container matColumnDef="email">
-    <th mat-header-cell *matHeaderCellDef> Email </th>
-    <td mat-cell *matCellDef="let element"> {{element.email}} </td>
-  </ng-container>
+    <ng-container matColumnDef="cedula">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>CÉDULA</th>
+      <td mat-cell *matCellDef="let row">{{ row.cedula }}</td>
+    </ng-container>
 
-  <!-- Actions Column -->
-  <ng-container matColumnDef="actions">
-    <th mat-header-cell *matHeaderCellDef> Acciones </th>
-    <td mat-cell *matCellDef="let element">
-      <button mat-icon-button [routerLink]="['edit', element.id]">
-        <mat-icon>edit</mat-icon>
-      </button>
-      <button mat-icon-button class="cancel-button" (click)="delete(element.id)">
-        <mat-icon>delete</mat-icon>
-      </button>
-    </td>
-  </ng-container>
+    <ng-container matColumnDef="email">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>EMAIL</th>
+      <td mat-cell *matCellDef="let row">{{ row.email }}</td>
+    </ng-container>
 
-  <th mat-header-cell *matHeaderCellDef> Acciones </th>
-  <td mat-cell *matHeaderCellDef>
-    <button mat-fab [routerLink]="['new']">
-      <mat-icon>add</mat-icon>
-    </button>
-  </td>
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>ACCIONES</th>
+      <td mat-cell *matCellDef="let row">
+        <div class="actions-cell">
+          <button mat-flat-button type="button" [routerLink]="['edit', row.id]">
+            <span>Editar</span>
+            <mat-icon>edit</mat-icon>
+          </button>
 
-  <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-  <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-</table>
+          <button mat-flat-button type="button" class="cancel-button" (click)="delete(row.id)">
+            <span>Eliminar</span>
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </td>
+    </ng-container>
 
-<p mat-align="center" *ngIf="dataSource.data.length === 0">
-  No hay clientes registrados
-</p>
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell" colspan="6">
+        No hay clientes que coincidan con "{{ input.value }}"
+      </td>
+    </tr>
+  </table>
+
+  <mat-paginator
+    [pageSizeOptions]="[3, 10, 25, 100]"
+    aria-label="Seleccionar página de clientes"
+  ></mat-paginator>
+
+  <button
+    mat-fab
+    type="button"
+    class="fab-add"
+    routerLink="/pages/client/new"
+    aria-label="Nuevo cliente"
+  >
+    <mat-icon>add</mat-icon>
+  </button>
+</div>

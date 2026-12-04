@@ -1,7 +1,6 @@
 import { Component, effect, inject, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -10,11 +9,12 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { RouterLink, RouterOutlet } from '@angular/router';
+import { filter, switchMap, tap } from 'rxjs';
 import { Client } from '../../model/client';
 import { ClientService } from '../../services/client.service';
-import { ClientStore } from '../../store/client.store';
 import { NotificationService } from '../../services/notification.service';
-import { tap } from 'rxjs';
+import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
+import { ClientStore } from '../../store/client.store';
 
 @Component({
   imports: [
@@ -57,11 +57,33 @@ export class ClientComponent {
 
   constructor() {
     this.setupTableEffect();
+    this.setupNotificationEffect();
   }
 
   private setupTableEffect() {
-    // This would typically use effect, but for simplicity we'll set data directly
-    // In a full implementation, would subscribe to $clients observable
+    effect(() => {
+      const data = this.$clients();
+      const paginator = this.$paginator();
+      const sort = this.$sort();
+
+      this.dataSource.data = data;
+      this.dataSource.paginator = paginator ?? null;
+      this.dataSource.sort = sort ?? null;
+    });
+  }
+
+  private setupNotificationEffect() {
+    effect(() => {
+      const message = this.notificationService.$message();
+      if (message) {
+        this.snackBar.open(message, 'INFO', {
+          duration: 3000,
+          horizontalPosition: 'left',
+          verticalPosition: 'top',
+        });
+        this.notificationService.clear();
+      }
+    });
   }
 
   protected delete(id: number) {

@@ -1,9 +1,10 @@
 import { Routes } from '@angular/router';
-import { CategoryComponent } from './pages/category/category.component';
-import { CategoryEditComponent } from './pages/category/category-edit/category-edit.component';
+import { BookEditComponent } from './pages/book/book-edit/book-edit.component';
 import { BookComponent } from './pages/book/book.component';
-import { ClientComponent } from './pages/client/client.component';
+import { CategoryEditComponent } from './pages/category/category-edit/category-edit.component';
+import { CategoryComponent } from './pages/category/category.component';
 import { ClientEditComponent } from './pages/client/client-edit/client-edit.component';
+import { ClientComponent } from './pages/client/client.component';
 
 export const routes: Routes = [
   {

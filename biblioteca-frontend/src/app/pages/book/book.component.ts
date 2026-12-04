@@ -1,7 +1,6 @@
 import { Component, effect, inject, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -10,11 +9,12 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { RouterLink, RouterOutlet } from '@angular/router';
+import { filter, switchMap, tap } from 'rxjs';
 import { Book } from '../../model/book';
 import { BookService } from '../../services/book.service';
-import { BookStore } from '../../store/book.store';
 import { NotificationService } from '../../services/notification.service';
-import { tap } from 'rxjs';
+import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
+import { BookStore } from '../../store/book.store';
 
 @Component({
   imports: [
@@ -38,6 +38,7 @@ export class BookComponent {
   private readonly bookService = inject(BookService);
   private readonly bookStore = inject(BookStore);
   private readonly notificationService = inject(NotificationService);
+  private readonly snackBar = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
 
   protected readonly $books = this.bookStore.$books;
@@ -56,17 +57,32 @@ export class BookComponent {
 
   constructor() {
     this.setupTableEffect();
+    this.setupNotificationEffect();
   }
 
   private setupTableEffect() {
-    // Subscribe to books observable and set data source
-    this.bookStore.$books.subscribe({
-      next: (books) => {
-        this.dataSource.data = books;
-      },
-      error: (err) => {
-        console.error('Error loading books:', err);
-      },
+    effect(() => {
+      const data = this.$books();
+      const paginator = this.$paginator();
+      const sort = this.$sort();
+
+      this.dataSource.data = data;
+      this.dataSource.paginator = paginator ?? null;
+      this.dataSource.sort = sort ?? null;
+    });
+  }
+
+  private setupNotificationEffect() {
+    effect(() => {
+      const message = this.notificationService.$message();
+      if (message) {
+        this.snackBar.open(message, 'INFO', {
+          duration: 3000,
+          horizontalPosition: 'left',
+          verticalPosition: 'top',
+        });
+        this.notificationService.clear();
+      }
     });
   }
 

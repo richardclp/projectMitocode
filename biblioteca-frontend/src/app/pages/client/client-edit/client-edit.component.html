@@ -1,31 +1,97 @@
-<form [formGroup]="clientForm.form()" (ngSubmit)="operate()">
-  <mat-form-field appearance="fill">
+<form [formRoot]="clientForm.$form" class="example-container" (submit)="operate()">
+  <mat-form-field>
     <mat-label>ID</mat-label>
-    <input matInput formControlName="id" disabled>
+    <input matInput placeholder="ID" [formField]="clientForm.$form.id" />
   </mat-form-field>
 
-  <mat-form-field appearance="fill">
+  <mat-form-field>
     <mat-label>Nombres</mat-label>
-    <input matInput formControlName="nombres" maxlength="70">
+    <input matInput placeholder="Nombres del cliente" [formField]="clientForm.$form.nombres" />
+    @if (
+      clientForm.$form.nombres().errors().some((error) => error.kind === 'required') &&
+      clientForm.$form.nombres().touched()
+    ) {
+      <small class="invalid">Los nombres son obligatorios</small>
+    }
+    @if (
+      clientForm.$form.nombres().errors().some((error) => error.kind === 'maxLength') &&
+      clientForm.$form.nombres().touched()
+    ) {
+      <small class="invalid">La longitud máxima es de 70 caracteres</small>
+    }
   </mat-form-field>
 
-  <mat-form-field appearance="fill">
+  <mat-form-field>
     <mat-label>Apellidos</mat-label>
-    <input matInput formControlName="apellidos" maxlength="70">
+    <input matInput placeholder="Apellidos del cliente" [formField]="clientForm.$form.apellidos" />
+    @if (
+      clientForm.$form.apellidos().errors().some((error) => error.kind === 'required') &&
+      clientForm.$form.apellidos().touched()
+    ) {
+      <small class="invalid">Los apellidos son obligatorios</small>
+    }
+    @if (
+      clientForm.$form.apellidos().errors().some((error) => error.kind === 'maxLength') &&
+      clientForm.$form.apellidos().touched()
+    ) {
+      <small class="invalid">La longitud máxima es de 70 caracteres</small>
+    }
   </mat-form-field>
 
-  <mat-form-field appearance="fill">
+  <mat-form-field>
     <mat-label>Cédula</mat-label>
-    <input matInput formControlName="cedula" maxlength="15">
+    <input matInput placeholder="Número de cédula" [formField]="clientForm.$form.cedula" />
+    @if (
+      clientForm.$form.cedula().errors().some((error) => error.kind === 'required') &&
+      clientForm.$form.cedula().touched()
+    ) {
+      <small class="invalid">La cédula es obligatoria</small>
+    }
+    @if (
+      clientForm.$form.cedula().errors().some((error) => error.kind === 'maxLength') &&
+      clientForm.$form.cedula().touched()
+    ) {
+      <small class="invalid">La longitud máxima es de 15 caracteres</small>
+    }
   </mat-form-field>
 
-  <mat-form-field appearance="fill">
-    <mat-label>Email</mat-label>
-    <input matInput formControlName="email" type="email">
+  <mat-form-field>
+    <mat-label>Correo electrónico</mat-label>
+    <input
+      matInput
+      type="email"
+      placeholder="correo@ejemplo.com"
+      [formField]="clientForm.$form.email"
+    />
+    @if (
+      clientForm.$form.email().errors().some((error) => error.kind === 'required') &&
+      clientForm.$form.email().touched()
+    ) {
+      <small class="invalid">El correo electrónico es obligatorio</small>
+    }
+    @if (
+      clientForm.$form.email().errors().some((error) => error.kind === 'maxLength') &&
+      clientForm.$form.email().touched()
+    ) {
+      <small class="invalid">La longitud máxima es de 80 caracteres</small>
+    }
+    @if (
+      clientForm.$form.email().errors().some((error) => error.kind === 'pattern') &&
+      clientForm.$form.email().touched()
+    ) {
+      <small class="invalid">El formato del correo electrónico no es válido</small>
+    }
   </mat-form-field>
 
-  <div mat-dialog-actions>
-    <button mat-button type="button" class="cancel-button" routerLink="/pages/client">Cancelar</button>
-    <button mat-raised-button color="primary" type="submit">{{ $isEdit() ? 'Actualizar' : 'Crear' }}</button>
+  <div class="form-actions">
+    <button mat-flat-button type="submit" [disabled]="clientForm.isInvalid()">
+      <span>Guardar</span>
+      <mat-icon>done</mat-icon>
+    </button>
+
+    <button mat-flat-button type="button" class="cancel-button" routerLink="/pages/client">
+      <span>Cancelar</span>
+      <mat-icon>cancel</mat-icon>
+    </button>
   </div>
 </form>

@@ -5,14 +5,16 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { ActivatedRoute, Router } from '@angular/router';
-import { Book } from '../../../../model/book';
-import { BookService } from '../../../../services/book.service';
-import { CategoryStore } from '../../../../store/category-store';
-import { BookForm } from '../../../../forms/book.form';
-import { BookEditStore } from '../../../../store/book-edit.store';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Book } from '../../../model/book';
+import { BookService } from '../../../services/book.service';
 import { NotificationService } from '../../../services/notification.service';
+import { BookEditStore } from '../../../store/book-edit.store';
+import { BookStore } from '../../../store/book.store';
+import { CategoryStore } from '../../../store/category.store';
+import { BookForm } from '../../forms/book.form';
 
 @Component({
   imports: [
@@ -22,23 +24,27 @@ import { NotificationService } from '../../../services/notification.service';
     MatFormFieldModule,
     MatButtonModule,
     MatIconModule,
+    MatSelectModule,
     MatSlideToggleModule,
     RouterLink,
   ],
   selector: 'app-book-edit',
   styleUrl: './book-edit.component.css',
   templateUrl: './book-edit.component.html',
-  providers: [BookForm, BookEditStore],
+  providers: [BookForm, BookEditStore, CategoryStore],
 })
 export class BookEditComponent {
   protected readonly bookForm = inject(BookForm);
   protected readonly bookEditStore = inject(BookEditStore);
+  private readonly bookStore = inject(BookStore);
   private readonly bookService = inject(BookService);
   private readonly categoryStore = inject(CategoryStore);
   private readonly notificationService = inject(NotificationService);
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+
+  protected readonly $categories = this.categoryStore.$categories;
 
   private readonly $params = toSignal(this.route.params, { initialValue: {} });
 
@@ -48,8 +54,6 @@ export class BookEditComponent {
   });
 
   protected readonly $isEdit = computed(() => this.$id() !== null);
-
-  protected readonly $categories = this.categoryStore.$categories;
 
   constructor() {
     effect(() => {
@@ -80,3 +84,4 @@ export class BookEditComponent {
       this.router.navigate(['/pages/book']);
     });
   }
+}

@@ -5,13 +5,13 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { ActivatedRoute, Router } from '@angular/router';
-import { Client } from '../../model/client';
-import { ClientService } from '../../services/client.service';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Client } from '../../../model/client';
+import { ClientService } from '../../../services/client.service';
 import { NotificationService } from '../../../services/notification.service';
 import { ClientEditStore } from '../../../store/client-edit.store';
-import { ClientForm } from '../../../../forms/client.form';
+import { ClientStore } from '../../../store/client.store';
+import { ClientForm } from '../../forms/client.form';
 
 @Component({
   imports: [
@@ -21,7 +21,6 @@ import { ClientForm } from '../../../../forms/client.form';
     MatFormFieldModule,
     MatButtonModule,
     MatIconModule,
-    MatSlideToggleModule,
     RouterLink,
   ],
   selector: 'app-client-edit',
@@ -32,6 +31,7 @@ import { ClientForm } from '../../../../forms/client.form';
 export class ClientEditComponent {
   protected readonly clientForm = inject(ClientForm);
   protected readonly clientEditStore = inject(ClientEditStore);
+  private readonly clientStore = inject(ClientStore);
   private readonly clientService = inject(ClientService);
   private readonly notificationService = inject(NotificationService);
 
@@ -76,3 +76,4 @@ export class ClientEditComponent {
       this.router.navigate(['/pages/client']);
     });
   }
+}

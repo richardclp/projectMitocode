@@ -1,48 +1,90 @@
-<form [formGroup]="bookForm.form()" (ngSubmit)="operate()">
-  <mat-form-field appearance="fill">
+<form [formRoot]="bookForm.$form" class="example-container" (submit)="operate()">
+  <mat-form-field>
     <mat-label>ID</mat-label>
-    <input matInput formControlName="id" disabled>
+    <input matInput placeholder="ID" [formField]="bookForm.$form.id" />
   </mat-form-field>
 
-  <mat-form-field appearance="fill">
+  <mat-form-field>
     <mat-label>Categoría</mat-label>
     <mat-select [formField]="bookForm.$form.idCategory">
       @for (cat of $categories(); track cat.id) {
         <mat-option [value]="cat.id">{{ cat.nombre }}</mat-option>
       }
-      @if (
-        bookForm.$form.idCategory().errors().some((error) => error.kind === 'required') &&
-        bookForm.$form.idCategory().touched()
-      ) {
-        <small class="invalid">La categoría es obligatoria</small>
-      }
     </mat-select>
+    @if (
+      bookForm.$form.idCategory().errors().some((error) => error.kind === 'required') &&
+      bookForm.$form.idCategory().touched()
+    ) {
+      <small class="invalid">La categoría es obligatoria</small>
+    }
   </mat-form-field>
 
-  <mat-form-field appearance="fill">
+  <mat-form-field>
     <mat-label>Título</mat-label>
-    <input matInput formControlName="titulo" maxlength="100">
+    <input matInput placeholder="Título del libro" [formField]="bookForm.$form.titulo" />
+    @if (
+      bookForm.$form.titulo().errors().some((error) => error.kind === 'required') &&
+      bookForm.$form.titulo().touched()
+    ) {
+      <small class="invalid">El título es obligatorio</small>
+    }
+    @if (
+      bookForm.$form.titulo().errors().some((error) => error.kind === 'maxLength') &&
+      bookForm.$form.titulo().touched()
+    ) {
+      <small class="invalid">La longitud máxima es de 100 caracteres</small>
+    }
   </mat-form-field>
 
-  <mat-form-field appearance="fill">
+  <mat-form-field>
     <mat-label>Autor</mat-label>
-    <input matInput formControlName="autor" maxlength="100">
+    <input matInput placeholder="Autor del libro" [formField]="bookForm.$form.autor" />
+    @if (
+      bookForm.$form.autor().errors().some((error) => error.kind === 'required') &&
+      bookForm.$form.autor().touched()
+    ) {
+      <small class="invalid">El autor es obligatorio</small>
+    }
+    @if (
+      bookForm.$form.autor().errors().some((error) => error.kind === 'maxLength') &&
+      bookForm.$form.autor().touched()
+    ) {
+      <small class="invalid">La longitud máxima es de 100 caracteres</small>
+    }
   </mat-form-field>
 
-  <mat-form-field appearance="fill">
+  <mat-form-field>
     <mat-label>ISBN</mat-label>
-    <input matInput formControlName="isbn" maxlength="20">
+    <input matInput placeholder="Código ISBN" [formField]="bookForm.$form.isbn" />
+    @if (
+      bookForm.$form.isbn().errors().some((error) => error.kind === 'required') &&
+      bookForm.$form.isbn().touched()
+    ) {
+      <small class="invalid">El ISBN es obligatorio</small>
+    }
+    @if (
+      bookForm.$form.isbn().errors().some((error) => error.kind === 'maxLength') &&
+      bookForm.$form.isbn().touched()
+    ) {
+      <small class="invalid">La longitud máxima es de 20 caracteres</small>
+    }
   </mat-form-field>
 
-  <mat-form-field appearance="fill">
-    <mat-label>Disponible</mat-label>
-    <mat-slide-toggle formControlName="disponible">
-      {{ bookForm.$model().disponible ? 'Disponible' : 'No disponible' }}
+  <div class="toggle-field">
+    <mat-slide-toggle [formField]="bookForm.$form.disponible">
+      Disponible: {{ bookForm.$model().disponible ? 'Sí' : 'No' }}
     </mat-slide-toggle>
-  </mat-form-field>
+  </div>
 
-  <div mat-dialog-actions>
-    <button mat-button type="button" class="cancel-button" routerLink="/pages/book">Cancelar</button>
-    <button mat-raised-button color="primary" type="submit">{{ $isEdit() ? 'Actualizar' : 'Crear' }}</button>
+  <div class="form-actions">
+    <button mat-flat-button type="submit" [disabled]="bookForm.isInvalid()">
+      <span>Guardar</span>
+      <mat-icon>done</mat-icon>
+    </button>
+
+    <button mat-flat-button type="button" class="cancel-button" routerLink="/pages/book">
+      <span>Cancelar</span>
+      <mat-icon>cancel</mat-icon>
+    </button>
   </div>
 </form>
