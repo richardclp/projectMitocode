@@ -8,13 +8,13 @@ import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { RouterLink, RouterOutlet } from '@angular/router';
 import { filter, switchMap, tap } from 'rxjs';
 import { Client } from '../../model/client';
 import { ClientService } from '../../services/client.service';
 import { NotificationService } from '../../services/notification.service';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 import { ClientStore } from '../../store/client.store';
+import { ClientDialogData, ClientEditComponent } from './client-edit/client-edit.component';
 
 @Component({
   imports: [
@@ -26,8 +26,6 @@ import { ClientStore } from '../../store/client.store';
     MatSortModule,
     MatIconModule,
     MatSnackBarModule,
-    RouterOutlet,
-    RouterLink,
   ],
   providers: [ClientStore],
   selector: 'app-client',
@@ -84,6 +82,24 @@ export class ClientComponent {
         this.notificationService.clear();
       }
     });
+  }
+
+  protected openDialog(id: number | null = null) {
+    this.dialog
+      .open<ClientEditComponent, ClientDialogData, boolean>(ClientEditComponent, {
+        data: { id },
+        width: '520px',
+        maxWidth: '95vw',
+      })
+      .afterClosed()
+      .pipe(
+        filter((saved) => saved === true),
+        tap(() => {
+          this.clientStore.reload();
+          this.notificationService.notify(id ? 'ACTUALIZADO' : 'CREADO');
+        }),
+      )
+      .subscribe();
   }
 
   protected delete(id: number) {

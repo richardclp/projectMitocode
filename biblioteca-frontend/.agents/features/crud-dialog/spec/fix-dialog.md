@@ -184,12 +184,41 @@ Las rutas son relativas a `biblioteca-frontend/src/app/`:
 
 ## Files
 
-_(Pendiente)_
+Archivos modificados (relativos a `biblioteca-frontend/src/app/`):
+
+- **Vertical `Category`**:
+  - `pages/category/category-edit/category-edit.component.ts`: exportada `CategoryDialogData`, inyectados `MAT_DIALOG_DATA` y `MatDialogRef<CategoryEditComponent, boolean>`, `$id` basado en `this.data?.id ?? null`, cierre con `this.dialogRef.close(true)` en `operate()`, importado `MatDialogModule` y eliminados `ActivatedRoute`, `Router`, `RouterLink`, `toSignal`, `CategoryStore` y `NotificationService`.
+  - `pages/category/category-edit/category-edit.component.html`: estructurado con `<h2 mat-dialog-title>`, `<mat-dialog-content class="example-container">` y `<mat-dialog-actions align="end">` (`Cancelar` con `[mat-dialog-close]="false"` y `Guardar` `type="submit"`).
+  - `pages/category/category-edit/category-edit.component.css`: limpiada `.example-container` (sin `margin-bottom`, `padding`, `border`, `border-radius` ni `background-color`; agregado `padding-top: 0.25rem`) y eliminada la regla no usada `.form-actions`.
+  - `pages/category/category.component.ts`: agregado `openDialog(id: number | null = null)` abriendo `CategoryEditComponent` (`width: '520px'`, `maxWidth: '95vw'`), recargando `categoryStore` y notificando `'ACTUALIZADO'` / `'CREADO'` cuando cierra con `true`; eliminados `RouterOutlet` y `RouterLink`.
+  - `pages/category/category.component.html`: eliminado `<router-outlet></router-outlet>` y reemplazados los `routerLink` de *Editar* y botón FAB por `(click)="openDialog(row.id)"` y `(click)="openDialog()"`.
+- **Vertical `Client`**:
+  - `pages/client/client-edit/client-edit.component.ts`: exportada `ClientDialogData`, inyectados `MAT_DIALOG_DATA` y `MatDialogRef<ClientEditComponent, boolean>`, `$id` basado en `this.data?.id ?? null`, cierre con `this.dialogRef.close(true)` en `operate()`, importado `MatDialogModule` y eliminados `ActivatedRoute`, `Router`, `RouterLink`, `toSignal`, `ClientStore` y `NotificationService`.
+  - `pages/client/client-edit/client-edit.component.html`: estructurado con `<h2 mat-dialog-title>`, `<mat-dialog-content class="example-container">` y `<mat-dialog-actions align="end">`.
+  - `pages/client/client-edit/client-edit.component.css`: limpiada `.example-container` y eliminada `.form-actions`.
+  - `pages/client/client.component.ts`: agregado `openDialog(id: number | null = null)` con `ClientEditComponent`, recarga de `clientStore` y notificación; eliminados `RouterOutlet` y `RouterLink`.
+  - `pages/client/client.component.html`: eliminado `<router-outlet></router-outlet>` y actualizados los botones *Editar* y FAB a `openDialog(...)`.
+- **Vertical `Book`**:
+  - `pages/book/book-edit/book-edit.component.ts`: exportada `BookDialogData`, inyectados `MAT_DIALOG_DATA` y `MatDialogRef<BookEditComponent, boolean>`, `$id` basado en `this.data?.id ?? null`, cierre con `this.dialogRef.close(true)` en `operate()`, importado `MatDialogModule`, mantenidos `CategoryStore` en `providers` y `$categories`, y eliminados `ActivatedRoute`, `Router`, `RouterLink`, `toSignal`, `BookStore` y `NotificationService`.
+  - `pages/book/book-edit/book-edit.component.html`: estructurado con `<h2 mat-dialog-title>`, `<mat-dialog-content class="example-container">` y `<mat-dialog-actions align="end">`.
+  - `pages/book/book-edit/book-edit.component.css`: limpiada `.example-container` y eliminada `.form-actions`.
+  - `pages/book/book.component.ts`: agregado `openDialog(id: number | null = null)` con `BookEditComponent`, recarga de `bookStore` y notificación; eliminados `RouterOutlet` y `RouterLink`.
+  - `pages/book/book.component.html`: eliminado `<router-outlet></router-outlet>` y actualizados los botones *Editar* y FAB a `openDialog(...)`.
+- **Rutas**:
+  - `app.routes.ts`: dejadas únicamente las rutas planas `pages/category`, `pages/client` y `pages/book` sin `children` ni imports de los componentes `*-edit`.
 
 ## Deviations from Part 1
 
-_(Pendiente)_
+Sin desviaciones respecto a la Parte 1. (Nota menor: en `category-edit.component.css`, `client-edit.component.css` y `book-edit.component.css` se retiró la clase `.form-actions` al haber sido reemplazada por `<mat-dialog-actions align="end">`).
 
 ## Verification
 
-_(Pendiente)_
+### Compilación, pruebas unitarias y build ejecutados (en `biblioteca-frontend/`)
+
+- `npx ngc --noEmit -p tsconfig.app.json`: **exit code 0** (sin errores de tipos ni plantillas).
+- `npm test -- --watch=false`: **exit code 0** — 1 archivo de prueba (`src/app/app.spec.ts`), 2 pruebas aprobadas (`should create the app`, `should render layout toolbar title`). Nota: no existen pruebas unitarias específicas para `CategoryComponent`, `ClientComponent`, `BookComponent` ni sus componentes `*-edit`.
+- `npm run build`: **exit code 0** (ejecutado con acceso a red para el inlining de Google Fonts `Roboto` en `dist/biblioteca-frontend`; advertencia de presupuesto inicial: 924.24 kB vs. 500.00 kB).
+
+### Pruebas en ejecución (backend y navegador)
+
+- **No ejecutadas en esta sesión**: no se levantó el backend ni se realizaron pruebas manuales o E2E en navegador para verificar visualmente los diálogos, la carga por `id`, las operaciones `POST`/`PUT`, la recarga de tabla ni los `MatSnackBar`.

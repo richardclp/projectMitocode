@@ -9,12 +9,12 @@ import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { RouterLink, RouterOutlet } from '@angular/router';
 import { filter, switchMap, tap } from 'rxjs';
 import { Category } from '../../model/category';
 import { CategoryService } from '../../services/category.service';
 import { NotificationService } from '../../services/notification.service';
 import { CategoryStore } from '../../store/category.store';
+import { CategoryDialogData, CategoryEditComponent } from './category-edit/category-edit.component';
 
 @Component({
   imports: [
@@ -26,8 +26,6 @@ import { CategoryStore } from '../../store/category.store';
     MatSortModule,
     MatIconModule,
     MatSnackBarModule,
-    RouterOutlet,
-    RouterLink,
   ],
   providers: [CategoryStore],
   selector: 'app-category',
@@ -84,6 +82,24 @@ export class CategoryComponent {
         this.notificationService.clear();
       }
     });
+  }
+
+  protected openDialog(id: number | null = null) {
+    this.dialog
+      .open<CategoryEditComponent, CategoryDialogData, boolean>(CategoryEditComponent, {
+        data: { id },
+        width: '520px',
+        maxWidth: '95vw',
+      })
+      .afterClosed()
+      .pipe(
+        filter((saved) => saved === true),
+        tap(() => {
+          this.categoryStore.reload();
+          this.notificationService.notify(id ? 'ACTUALIZADO' : 'CREADO');
+        }),
+      )
+      .subscribe();
   }
 
   protected delete(id: number) {

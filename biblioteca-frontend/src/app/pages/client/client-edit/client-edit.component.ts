@@ -1,27 +1,28 @@
-import { Component, computed, effect, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormField, FormRoot } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Client } from '../../../model/client';
 import { ClientService } from '../../../services/client.service';
-import { NotificationService } from '../../../services/notification.service';
 import { ClientEditStore } from '../../../store/client-edit.store';
-import { ClientStore } from '../../../store/client.store';
 import { ClientForm } from '../../forms/client.form';
+
+export interface ClientDialogData {
+  id: number | null;
+}
 
 @Component({
   imports: [
     FormRoot,
     FormField,
+    MatDialogModule,
     MatInputModule,
     MatFormFieldModule,
     MatButtonModule,
     MatIconModule,
-    RouterLink,
   ],
   selector: 'app-client-edit',
   styleUrl: './client-edit.component.css',
@@ -31,20 +32,11 @@ import { ClientForm } from '../../forms/client.form';
 export class ClientEditComponent {
   protected readonly clientForm = inject(ClientForm);
   protected readonly clientEditStore = inject(ClientEditStore);
-  private readonly clientStore = inject(ClientStore);
   private readonly clientService = inject(ClientService);
-  private readonly notificationService = inject(NotificationService);
+  private readonly data = inject<ClientDialogData>(MAT_DIALOG_DATA, { optional: true });
+  private readonly dialogRef = inject(MatDialogRef<ClientEditComponent, boolean>);
 
-  private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
-
-  private readonly $params = toSignal(this.route.params, { initialValue: {} });
-
-  protected readonly $id = computed(() => {
-    const id = this.$params()['id'];
-    return id ? Number(id) : null;
-  });
-
+  protected readonly $id = signal<number | null>(this.data?.id ?? null);
   protected readonly $isEdit = computed(() => this.$id() !== null);
 
   constructor() {
@@ -71,9 +63,7 @@ export class ClientEditComponent {
       : this.clientService.save(client);
 
     operation$.subscribe(() => {
-      this.clientStore.reload();
-      this.notificationService.notify(isEdit ? 'ACTUALIZADO' : 'CREADO');
-      this.router.navigate(['/pages/client']);
+      this.dialogRef.close(true);
     });
   }
 }

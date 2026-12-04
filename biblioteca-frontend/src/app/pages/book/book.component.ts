@@ -8,13 +8,13 @@ import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { RouterLink, RouterOutlet } from '@angular/router';
 import { filter, switchMap, tap } from 'rxjs';
 import { Book } from '../../model/book';
 import { BookService } from '../../services/book.service';
 import { NotificationService } from '../../services/notification.service';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 import { BookStore } from '../../store/book.store';
+import { BookDialogData, BookEditComponent } from './book-edit/book-edit.component';
 
 @Component({
   imports: [
@@ -26,8 +26,6 @@ import { BookStore } from '../../store/book.store';
     MatSortModule,
     MatIconModule,
     MatSnackBarModule,
-    RouterOutlet,
-    RouterLink,
   ],
   providers: [BookStore],
   selector: 'app-book',
@@ -84,6 +82,24 @@ export class BookComponent {
         this.notificationService.clear();
       }
     });
+  }
+
+  protected openDialog(id: number | null = null) {
+    this.dialog
+      .open<BookEditComponent, BookDialogData, boolean>(BookEditComponent, {
+        data: { id },
+        width: '520px',
+        maxWidth: '95vw',
+      })
+      .afterClosed()
+      .pipe(
+        filter((saved) => saved === true),
+        tap(() => {
+          this.bookStore.reload();
+          this.notificationService.notify(id ? 'ACTUALIZADO' : 'CREADO');
+        }),
+      )
+      .subscribe();
   }
 
   protected delete(id: number) {

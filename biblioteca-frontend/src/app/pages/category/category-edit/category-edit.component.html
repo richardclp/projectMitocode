@@ -1,4 +1,13 @@
-<form [formRoot]="categoryForm.$form" class="example-container" (submit)="operate()">
+<form [formRoot]="categoryForm.$form" (submit)="operate()">
+  <h2 mat-dialog-title>
+    @if ($isEdit()) {
+      Editar categoría
+    } @else {
+      Nueva categoría
+    }
+  </h2>
+
+  <mat-dialog-content class="example-container">
   <mat-form-field>
     <mat-label>ID</mat-label>
     <input matInput placeholder="ID" [formField]="categoryForm.$form.id" />
@@ -54,21 +63,22 @@
     }
   </mat-form-field>
 
-  <div class="toggle-field">
-    <mat-slide-toggle [formField]="categoryForm.$form.estado">
-      Estado: {{ categoryForm.$model().estado ? 'Activa' : 'Inactiva' }}
-    </mat-slide-toggle>
-  </div>
+    <div class="toggle-field">
+      <mat-slide-toggle [formField]="categoryForm.$form.estado">
+        Estado: {{ categoryForm.$model().estado ? 'Activa' : 'Inactiva' }}
+      </mat-slide-toggle>
+    </div>
+  </mat-dialog-content>
 
-  <div class="form-actions">
+  <mat-dialog-actions align="end">
+    <button mat-flat-button type="button" class="cancel-button" [mat-dialog-close]="false">
+      <span>Cancelar</span>
+      <mat-icon>cancel</mat-icon>
+    </button>
+
     <button mat-flat-button type="submit" [disabled]="categoryForm.isInvalid()">
       <span>Guardar</span>
       <mat-icon>done</mat-icon>
     </button>
-
-    <button mat-flat-button type="button" class="cancel-button" routerLink="/pages/category">
-      <span>Cancelar</span>
-      <mat-icon>cancel</mat-icon>
-    </button>
-  </div>
+  </mat-dialog-actions>
 </form>

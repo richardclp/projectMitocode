@@ -1,32 +1,33 @@
-import { Component, computed, effect, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormField, FormRoot } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Book } from '../../../model/book';
 import { BookService } from '../../../services/book.service';
-import { NotificationService } from '../../../services/notification.service';
 import { BookEditStore } from '../../../store/book-edit.store';
-import { BookStore } from '../../../store/book.store';
 import { CategoryStore } from '../../../store/category.store';
 import { BookForm } from '../../forms/book.form';
+
+export interface BookDialogData {
+  id: number | null;
+}
 
 @Component({
   imports: [
     FormRoot,
     FormField,
+    MatDialogModule,
     MatInputModule,
     MatFormFieldModule,
     MatButtonModule,
     MatIconModule,
     MatSelectModule,
     MatSlideToggleModule,
-    RouterLink,
   ],
   selector: 'app-book-edit',
   styleUrl: './book-edit.component.css',
@@ -36,23 +37,14 @@ import { BookForm } from '../../forms/book.form';
 export class BookEditComponent {
   protected readonly bookForm = inject(BookForm);
   protected readonly bookEditStore = inject(BookEditStore);
-  private readonly bookStore = inject(BookStore);
   private readonly bookService = inject(BookService);
   private readonly categoryStore = inject(CategoryStore);
-  private readonly notificationService = inject(NotificationService);
-
-  private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
+  private readonly data = inject<BookDialogData>(MAT_DIALOG_DATA, { optional: true });
+  private readonly dialogRef = inject(MatDialogRef<BookEditComponent, boolean>);
 
   protected readonly $categories = this.categoryStore.$categories;
 
-  private readonly $params = toSignal(this.route.params, { initialValue: {} });
-
-  protected readonly $id = computed(() => {
-    const id = this.$params()['id'];
-    return id ? Number(id) : null;
-  });
-
+  protected readonly $id = signal<number | null>(this.data?.id ?? null);
   protected readonly $isEdit = computed(() => this.$id() !== null);
 
   constructor() {
@@ -79,9 +71,7 @@ export class BookEditComponent {
       : this.bookService.save(book);
 
     operation$.subscribe(() => {
-      this.bookStore.reload();
-      this.notificationService.notify(isEdit ? 'ACTUALIZADO' : 'CREADO');
-      this.router.navigate(['/pages/book']);
+      this.dialogRef.close(true);
     });
   }
 }

@@ -1,4 +1,13 @@
-<form [formRoot]="clientForm.$form" class="example-container" (submit)="operate()">
+<form [formRoot]="clientForm.$form" (submit)="operate()">
+  <h2 mat-dialog-title>
+    @if ($isEdit()) {
+      Editar cliente
+    } @else {
+      Nuevo cliente
+    }
+  </h2>
+
+  <mat-dialog-content class="example-container">
   <mat-form-field>
     <mat-label>ID</mat-label>
     <input matInput placeholder="ID" [formField]="clientForm.$form.id" />
@@ -82,16 +91,17 @@
       <small class="invalid">El formato del correo electrónico no es válido</small>
     }
   </mat-form-field>
+  </mat-dialog-content>
 
-  <div class="form-actions">
+  <mat-dialog-actions align="end">
+    <button mat-flat-button type="button" class="cancel-button" [mat-dialog-close]="false">
+      <span>Cancelar</span>
+      <mat-icon>cancel</mat-icon>
+    </button>
+
     <button mat-flat-button type="submit" [disabled]="clientForm.isInvalid()">
       <span>Guardar</span>
       <mat-icon>done</mat-icon>
     </button>
-
-    <button mat-flat-button type="button" class="cancel-button" routerLink="/pages/client">
-      <span>Cancelar</span>
-      <mat-icon>cancel</mat-icon>
-    </button>
-  </div>
+  </mat-dialog-actions>
 </form>
