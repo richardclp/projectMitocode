@@ -1,13 +1,14 @@
 import { Component, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { Chart, ChartType } from 'chart.js/auto';
 import { ReservationProc } from '../../model/reservation-proc';
 import { ReportStore } from '../../store/report.store';
 
 @Component({
   selector: 'app-report',
-  imports: [MatButtonModule, MatDividerModule],
+  imports: [MatButtonModule, MatDividerModule, MatTooltipModule],
   providers: [ReportStore],
   templateUrl: './report.component.html',
   styleUrl: './report.component.css',

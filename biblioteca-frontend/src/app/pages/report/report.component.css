@@ -22,3 +22,8 @@
   width: 100%;
   max-width: 780px;
 }
+
+.tooltip-wrapper {
+  display: inline-block;
+  cursor: not-allowed;
+}
