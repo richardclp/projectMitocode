@@ -1,6 +1,7 @@
 # Variables de entorno y secretos
 .env
 .env.*
+!.env.example
 *.local
 application-local.yml
 application-local.yaml
